@@ -17,15 +17,16 @@ export default async function AdminDashboardPage() {
     { count: activeProperties },
     { count: pendingProperties },
   ] = await Promise.all([
-    supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'seller'),
-    supabase.from('properties').select('*', { count: 'exact', head: true }),
-    supabase.from('properties').select('*', { count: 'exact', head: true }).eq('status', 'active'),
-    supabase.from('properties').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'seller').eq('is_deleted', false),
+    supabase.from('properties').select('*', { count: 'exact', head: true }).eq('is_deleted', false),
+    supabase.from('properties').select('*', { count: 'exact', head: true }).eq('status', 'active').eq('is_deleted', false),
+    supabase.from('properties').select('*', { count: 'exact', head: true }).eq('status', 'pending').eq('is_deleted', false),
   ])
 
   const { data: recentProperties } = await supabase
     .from('properties')
     .select('id, title, property_type, status, created_at, state')
+    .eq('is_deleted', false)
     .order('created_at', { ascending: false })
     .limit(8)
 

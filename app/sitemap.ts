@@ -5,8 +5,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient()
 
   const [properties, posts] = await Promise.all([
-    supabase.from('properties').select('id, updated_at').eq('status', 'active'),
-    supabase.from('blog_posts').select('slug, updated_at').eq('status', 'published'),
+    supabase.from('properties').select('id, updated_at').eq('status', 'active').eq('is_deleted', false),
+    supabase.from('blog_posts').select('slug, updated_at').eq('status', 'published').eq('is_deleted', false),
   ])
 
   const site = 'https://strongtowerholdings.com.ng'

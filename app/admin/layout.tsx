@@ -18,9 +18,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role')
+    .select('role, is_deleted')
     .eq('id', user.id)
     .single()
+
+  if (profile?.is_deleted) {
+    redirect('/login?error=account_disabled')
+  }
 
   if (!profile || profile.role !== 'admin') {
     redirect('/dashboard')

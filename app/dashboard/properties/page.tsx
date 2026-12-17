@@ -23,6 +23,7 @@ export default async function MyPropertiesPage() {
       property_media (*)
     `)
     .eq('seller_id', user.id)
+    .eq('is_deleted', false)
     .order('created_at', { ascending: false })
 
   const typedProperties = properties as (Property & { property_media: PropertyMedia[] })[] | null

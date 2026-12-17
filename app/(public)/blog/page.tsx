@@ -26,6 +26,7 @@ export default async function BlogListingPage(props: { searchParams: Promise<{ c
     .from('blog_posts')
     .select('*')
     .eq('status', 'published')
+    .eq('is_deleted', false)
     .order('published_at', { ascending: false })
 
   const typedPosts = (posts ?? []) as BlogPost[]

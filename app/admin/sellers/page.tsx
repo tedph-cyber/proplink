@@ -18,10 +18,10 @@ export default async function AdminSellersPage() {
     { count: individualCount },
     { data: sellers },
   ] = await Promise.all([
-    supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'seller'),
-    supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'seller').eq('seller_type', 'agent'),
-    supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'seller').eq('seller_type', 'individual'),
-    supabase.from('profiles').select(`*, properties:properties(count)`).eq('role', 'seller').order('created_at', { ascending: false }),
+    supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'seller').eq('is_deleted', false),
+    supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'seller').eq('seller_type', 'agent').eq('is_deleted', false),
+    supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'seller').eq('seller_type', 'individual').eq('is_deleted', false),
+    supabase.from('profiles').select(`*, properties:properties(count)`).eq('role', 'seller').eq('is_deleted', false).order('created_at', { ascending: false }),
   ])
 
   const typedSellers = sellers as (Profile & { properties: { count: number }[] })[] | null

@@ -191,12 +191,14 @@ export default function Home() {
             .from('properties')
             .select('*, property_media(*)')
             .eq('status', 'active')
+            .eq('is_deleted', false)
             .limit(6)
             .order('created_at', { ascending: false }),
           supabase
             .from('blog_posts')
             .select('*')
             .eq('status', 'published')
+            .eq('is_deleted', false)
             .limit(3)
             .order('published_at', { ascending: false }),
         ])

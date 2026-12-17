@@ -17,6 +17,7 @@ export async function Header() {
       .from('profiles')
       .select('role')
       .eq('id', user.id)
+      .eq('is_deleted', false)
       .single()
     isAdmin = profile?.role === 'admin'
   }

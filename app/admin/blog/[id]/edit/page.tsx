@@ -12,7 +12,7 @@ export default async function EditBlogPostPage({ params }: { params: Promise<{ i
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
   if (!profile || profile.role !== 'admin') redirect('/dashboard')
 
-  const { data: post } = await supabase.from('blog_posts').select('*').eq('id', id).single()
+  const { data: post } = await supabase.from('blog_posts').select('*').eq('id', id).eq('is_deleted', false).single()
   if (!post) notFound()
 
   return <BlogPostForm postId={id} initialData={post as BlogPost} />

@@ -13,7 +13,7 @@ export function DeleteSellerButton({ sellerId, sellerName }: DeleteSellerButtonP
   const [deleting, setDeleting] = useState(false)
 
   const handleDelete = async () => {
-    if (!confirm(`Delete user "${sellerName || 'this seller'}"? This will permanently remove all their properties and data. This action cannot be undone.`)) {
+    if (!confirm(`Delete user "${sellerName || 'this seller'}"? Their account and listings will be marked as deleted and can be restored later.`)) {
       return
     }
 

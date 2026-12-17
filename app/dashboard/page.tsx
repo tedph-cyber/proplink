@@ -21,17 +21,20 @@ export default async function DashboardPage() {
     .from('properties')
     .select('*', { count: 'exact', head: true })
     .eq('seller_id', user.id)
+    .eq('is_deleted', false)
 
   const { count: soldCount } = await supabase
     .from('properties')
     .select('*', { count: 'exact', head: true })
     .eq('seller_id', user.id)
+    .eq('is_deleted', false)
     .eq('status', 'sold')
 
   const { data: recentProperties } = await supabase
     .from('properties')
     .select('id, title, state, status, created_at')
     .eq('seller_id', user.id)
+    .eq('is_deleted', false)
     .order('created_at', { ascending: false })
     .limit(5)
 

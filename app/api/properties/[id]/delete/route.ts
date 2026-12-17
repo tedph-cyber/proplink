@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { canManageProperty } from '@/lib/server/access'
+import { softDeletePayload } from '@/lib/server/soft-delete'
 
 export async function POST(
   request: NextRequest,
@@ -7,74 +9,63 @@ export async function POST(
 ) {
   try {
     const supabase = await createClient()
-    
-    // Await params in Next.js 16+
     const { id } = await params
-    
-    // Check authentication
+
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    // Verify ownership
-    const { data: property } = await supabase
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+
+    const { data: property, error: propertyError } = await supabase
       .from('properties')
-      .select('seller_id, property_media (*)')
+      .select('id, seller_id, is_deleted')
       .eq('id', id)
       .single()
 
-    if (!property || property.seller_id !== user.id) {
-      return NextResponse.json(
-        { error: 'Property not found or unauthorized' },
-        { status: 404 }
-      )
+    if (propertyError || !property) {
+      return NextResponse.json({ error: 'Property not found' }, { status: 404 })
     }
 
-    // Delete media files from storage
-    if (property.property_media && property.property_media.length > 0) {
-      for (const media of property.property_media) {
-        try {
-          // Extract file path from URL
-          const urlParts = media.media_url.split('/')
-          const bucketName = media.media_type === 'image' ? 'property-images' : 'property-videos'
-          const filePath = `property-media/${id}/${urlParts[urlParts.length - 1]}`
-          
-          await supabase.storage.from(bucketName).remove([filePath])
-        } catch (err) {
-          console.error('Error deleting media file:', err)
-        }
-      }
+    if (!canManageProperty({ id: user.id, role: profile?.role }, property.seller_id)) {
+      return NextResponse.json({ error: 'Property not found or unauthorized' }, { status: 404 })
     }
 
-    // Delete property_media records (will cascade automatically if FK is set up)
-    await supabase
+    if (property.is_deleted) {
+      return NextResponse.json({ success: true })
+    }
+
+    // Soft delete only: never remove rows or storage files.
+    // Hide media first while the seller can still see the property under RLS.
+    const { error: mediaError } = await supabase
       .from('property_media')
-      .delete()
+      .update(softDeletePayload())
       .eq('property_id', id)
+      .eq('is_deleted', false)
 
-    // Delete property
-    const { error: deleteError } = await supabase
+    if (mediaError) {
+      return NextResponse.json({ error: mediaError.message }, { status: 500 })
+    }
+
+    const { error: updateError } = await supabase
       .from('properties')
-      .delete()
+      .update({ ...softDeletePayload(), status: 'inactive' })
       .eq('id', id)
-      .eq('seller_id', user.id)
+      .select('id')
+      .single()
 
-    if (deleteError) {
-      return NextResponse.json(
-        { error: deleteError.message },
-        { status: 500 }
-      )
+    if (updateError) {
+      return NextResponse.json({ error: updateError.message }, { status: 500 })
     }
 
     return NextResponse.json({ success: true })
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message || 'Failed to delete property' },
-      { status: 500 }
-    )
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to delete property'
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }

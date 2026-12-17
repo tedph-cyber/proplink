@@ -27,6 +27,7 @@ export default async function AdminSellerDetailPage(props: { params: Promise<{ i
     .from('profiles')
     .select('*')
     .eq('id', id)
+    .eq('is_deleted', false)
     .single()
 
   if (!seller) {
@@ -47,6 +48,7 @@ export default async function AdminSellerDetailPage(props: { params: Promise<{ i
     .from('properties')
     .select(`*, property_media(*)`)
     .eq('seller_id', id)
+    .eq('is_deleted', false)
     .order('created_at', { ascending: false })
 
   const typedProperties = (properties as PropertyWithMedia[]) || []

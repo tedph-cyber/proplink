@@ -14,7 +14,7 @@ export function DeletePropertyButton({ propertyId, propertyTitle }: DeleteProper
   const [deleting, setDeleting] = useState(false)
 
   const handleDelete = async () => {
-    if (!confirm(`Are you sure you want to delete "${propertyTitle}"? This action cannot be undone.`)) {
+    if (!confirm(`Move "${propertyTitle}" to deleted? It can be restored later.`)) {
       return
     }
 

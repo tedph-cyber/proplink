@@ -40,6 +40,7 @@ export default async function PreviewBlogPostPage({ params }: { params: Promise<
     .from('blog_posts')
     .select('*, author:profiles(id, company_name)')
     .eq('id', id)
+    .eq('is_deleted', false)
     .single()
 
   if (!post) notFound()

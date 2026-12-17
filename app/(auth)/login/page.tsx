@@ -13,11 +13,18 @@ function LoginPageContent() {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/dashboard";
   const confirmationFailed = searchParams.get("error") === "confirmation_failed";
+  const accountDisabled = searchParams.get("error") === "account_disabled";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(confirmationFailed ? "Email confirmation failed. Please try registering again." : "");
+  const [error, setError] = useState(
+    confirmationFailed
+      ? "Email confirmation failed. Please try registering again."
+      : accountDisabled
+        ? "This account has been disabled. Contact support if you think this is a mistake."
+        : ""
+  );
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {

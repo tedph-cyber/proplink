@@ -8,7 +8,7 @@ export function DeletePostButton({ postId }: { postId: string }) {
   const [deleting, setDeleting] = useState(false)
 
   async function handleDelete() {
-    if (!confirm('Delete this post? This cannot be undone.')) return
+    if (!confirm('Move this post to deleted? It can be restored later.')) return
     setDeleting(true)
     try {
       const res = await fetch(`/api/blog/${postId}`, { method: 'DELETE' })

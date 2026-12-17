@@ -20,6 +20,7 @@ async function getProperty(id: string) {
     .from('properties')
     .select(`*, property_media(*), profiles(*)`)
     .eq('id', id)
+    .eq('is_deleted', false)
     .single()
 
   if (error || !data) return null
@@ -90,6 +91,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
     .from('properties')
     .select(`*, property_media(*)`)
     .eq('status', 'active')
+    .eq('is_deleted', false)
     .neq('id', property.id)
     .or(`state.eq.${property.state},property_type.eq.${property.property_type}`)
     .limit(3)

@@ -43,6 +43,7 @@ export default async function PropertiesPage({
     .from("properties")
     .select(`*, property_media(*)`)
     .eq("status", "active")
+    .eq("is_deleted", false)
 
   if (params.type) {
     query = query.eq("property_type", params.type)

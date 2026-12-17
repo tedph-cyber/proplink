@@ -23,9 +23,9 @@ const FILTERS = [
 async function getFilterCounts() {
   const supabase = await createClient()
   const base = supabase.from('blog_posts')
-  const { count: total } = await base.select('*', { count: 'exact', head: true })
-  const { count: published } = await base.select('*', { count: 'exact', head: true }).eq('status', 'published')
-  const { count: draft } = await base.select('*', { count: 'exact', head: true }).eq('status', 'draft')
+  const { count: total } = await base.select('*', { count: 'exact', head: true }).eq('is_deleted', false)
+  const { count: published } = await base.select('*', { count: 'exact', head: true }).eq('status', 'published').eq('is_deleted', false)
+  const { count: draft } = await base.select('*', { count: 'exact', head: true }).eq('status', 'draft').eq('is_deleted', false)
   return { total: total ?? 0, published: published ?? 0, draft: draft ?? 0 }
 }
 
@@ -42,6 +42,7 @@ export default async function AdminBlogPage(props: { searchParams?: Promise<{ st
   let query = supabase
     .from('blog_posts')
     .select('*, author:profiles(company_name)', { count: 'exact' })
+    .eq('is_deleted', false)
 
   if (filterStatus === 'published' || filterStatus === 'draft') {
     query = query.eq('status', filterStatus)

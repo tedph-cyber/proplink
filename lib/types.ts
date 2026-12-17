@@ -16,6 +16,8 @@ export interface Profile {
   whatsapp_number: string
   username?: string | null
   avatar_url?: string | null
+  is_deleted?: boolean
+  deleted_at?: string | null
   created_at: string
 }
 
@@ -84,6 +86,8 @@ export interface Property {
   longitude?: number | null
   features: PropertyFeatures
   status: 'active' | 'sold' | 'inactive'
+  is_deleted?: boolean
+  deleted_at?: string | null
   created_at: string
   updated_at?: string
   
@@ -98,6 +102,8 @@ export interface PropertyMedia {
   media_type: 'image' | 'video'
   media_url: string
   display_order?: number
+  is_deleted?: boolean
+  deleted_at?: string | null
   created_at: string
 }
 
@@ -158,6 +164,8 @@ export interface BlogPost {
   status: BlogPostStatus
   author_id: string | null
   published_at: string | null
+  is_deleted?: boolean
+  deleted_at?: string | null
   created_at: string
   updated_at: string
   author?: Profile

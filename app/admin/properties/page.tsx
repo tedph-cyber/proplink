@@ -20,14 +20,14 @@ export default async function AdminPropertiesPage() {
     { count: pendingCount },
     { data: properties },
   ] = await Promise.all([
-    supabase.from('properties').select('*', { count: 'exact', head: true }),
-    supabase.from('properties').select('*', { count: 'exact', head: true }).eq('status', 'active'),
-    supabase.from('properties').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabase.from('properties').select('*', { count: 'exact', head: true }).eq('is_deleted', false),
+    supabase.from('properties').select('*', { count: 'exact', head: true }).eq('status', 'active').eq('is_deleted', false),
+    supabase.from('properties').select('*', { count: 'exact', head: true }).eq('status', 'pending').eq('is_deleted', false),
     supabase.from('properties').select(`
       *,
       property_media (*),
       profiles!properties_seller_id_fkey (id, whatsapp_number, seller_type, company_name)
-    `).order('created_at', { ascending: false }),
+    `).eq('is_deleted', false).order('created_at', { ascending: false }),
   ])
 
   const typedProperties = properties as (Property & {

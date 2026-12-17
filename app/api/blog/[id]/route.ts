@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { softDeletePayload } from '@/lib/server/soft-delete'
 
 async function verifyAdmin(supabase: Awaited<ReturnType<typeof createClient>>) {
   const { data: { user } } = await supabase.auth.getUser()
@@ -19,7 +20,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { title, slug, category, excerpt, cover_image_url, tags, status, content } = body
 
   // Get current post to check status transition
-  const { data: current } = await supabase.from('blog_posts').select('status, published_at').eq('id', id).single()
+  const { data: current } = await supabase.from('blog_posts').select('status, published_at').eq('id', id).eq('is_deleted', false).single()
 
   const updates: Record<string, unknown> = {
     title, slug, category,
@@ -38,7 +39,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     updates.published_at = null
   }
 
-  const { data, error } = await supabase.from('blog_posts').update(updates).eq('id', id).select().single()
+  const { data, error } = await supabase.from('blog_posts').update(updates).eq('id', id).eq('is_deleted', false).select().single()
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   return NextResponse.json(data)
 }
@@ -49,7 +50,13 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const user = await verifyAdmin(supabase)
   if (!user) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const { error } = await supabase.from('blog_posts').delete().eq('id', id)
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .update(softDeletePayload())
+    .eq('id', id)
+    .eq('is_deleted', false)
+    .select('id')
+    .single()
+  if (error || !data) return NextResponse.json({ error: error?.message || 'Post not found' }, { status: 400 })
   return NextResponse.json({ success: true })
 }
