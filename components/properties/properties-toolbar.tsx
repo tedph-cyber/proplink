@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback } from 'react'
-import { MapPin, SlidersHorizontal, Check } from 'lucide-react'
+import { MapPin, SlidersHorizontal } from 'lucide-react'
 import { NIGERIAN_STATES } from '@/lib/constants'
 import styles from '@/styles/properties.module.css'
 
@@ -41,10 +41,9 @@ interface PropertiesToolbarProps {
   currentType?: string
   currentState?: string
   currentSort: string
-  verifiedOnly?: boolean
 }
 
-export function PropertiesToolbar({ currentType, currentState, currentSort, verifiedOnly = false }: PropertiesToolbarProps) {
+export function PropertiesToolbar({ currentType, currentState, currentSort }: PropertiesToolbarProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -73,17 +72,6 @@ export function PropertiesToolbar({ currentType, currentState, currentSort, veri
     router.push(buildHref({ state: val || undefined }))
   }
 
-  const handleVerified = () => {
-    const params = new URLSearchParams(searchParams.toString())
-    if (params.has('verified')) {
-      params.delete('verified')
-    } else {
-      params.set('verified', 'true')
-    }
-    const qs = params.toString()
-    router.push(`/properties${qs ? `?${qs}` : ''}`)
-  }
-
   const handleSort = (val: string) => {
     router.push(buildHref({ sort: val === 'newest' ? undefined : val }))
   }
@@ -106,14 +94,6 @@ export function PropertiesToolbar({ currentType, currentState, currentSort, veri
               ))}
             </select>
           </div>
-
-          <button
-            className={`${styles.filterBtn} ${searchParams.has('verified') ? styles.on : ''}`}
-            onClick={handleVerified}
-          >
-            <Check size={17} />
-            <span>Verified only</span>
-          </button>
 
           <div className={styles.sort}>
             <SlidersHorizontal size={16} />

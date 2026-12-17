@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { MapPin, Bed, Bath, Ruler, Check, MessageCircle, Play } from 'lucide-react'
+import { MapPin, Bed, Bath, Ruler, MessageCircle, Play } from 'lucide-react'
 import { Property, PropertyMedia } from '@/lib/types'
 import { formatPriceRange, formatLocation, getBedroomLabel, formatLandSize } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -18,11 +18,10 @@ export function PropertyCard({ property }: PropertyCardProps) {
   const coverMedia = property.property_media?.find(m => m.media_type === 'image') || property.property_media?.[0]
   const isVideo = coverMedia?.media_type === 'video'
   const imageUrl = coverMedia?.media_url || '/placeholder-property.svg'
-  const whatsappLink = generateWhatsAppLink(
-    property.seller?.whatsapp_number || '',
-    property.title,
-    property.id
-  )
+  const whatsappNumber = property.seller?.whatsapp_number?.replace(/\D/g, '') || ''
+  const whatsappLink = whatsappNumber
+    ? generateWhatsAppLink(whatsappNumber, property.title, property.id)
+    : null
 
   return (
     <div className={styles.card}>
@@ -67,9 +66,6 @@ export function PropertyCard({ property }: PropertyCardProps) {
           <h3 className={styles.title}>{property.title}</h3>
         </Link>
         <p className={styles.location}>
-          {property.status === 'active' && (
-            <span className={styles.verified}><Check size={13} /> Verified</span>
-          )}
           <span>
             <MapPin size={13} />
             {formatLocation(property.city || '', property.state)}
@@ -116,16 +112,22 @@ export function PropertyCard({ property }: PropertyCardProps) {
 
         <p className={styles.price}>{formatPriceRange(property.price_min, property.price_max)}</p>
 
-        <a
-          href={whatsappLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.whatsappBtn}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <MessageCircle size={17} />
-          Contact Seller
-        </a>
+        {whatsappLink ? (
+          <a
+            href={whatsappLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.whatsappBtn}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <MessageCircle size={17} />
+            Contact Seller
+          </a>
+        ) : (
+          <Link href={`/properties/${property.id}`} className={styles.whatsappBtn}>
+            View details
+          </Link>
+        )}
       </div>
     </div>
   )

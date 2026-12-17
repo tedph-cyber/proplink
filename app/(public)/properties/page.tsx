@@ -41,12 +41,17 @@ export default async function PropertiesPage({
 
   let query = supabase
     .from("properties")
-    .select(`*, property_media(*)`)
+    .select(`*, property_media(*), seller:profiles(whatsapp_number, company_name, username)`)
     .eq("status", "active")
     .eq("is_deleted", false)
 
-  if (params.type) {
-    query = query.eq("property_type", params.type)
+  const activeCat = params.cat && CATEGORY_LABELS[params.cat] ? params.cat : undefined
+  const activeType = params.type === "house" || params.type === "land" ? params.type : undefined
+
+  if (activeCat) {
+    query = query.eq("listing_category", activeCat)
+  } else if (activeType) {
+    query = query.eq("property_type", activeType)
   }
 
   if (params.state) {
@@ -79,16 +84,14 @@ export default async function PropertiesPage({
 
   const list = typedProperties || []
 
-  const activeCat = params.cat
-  const displayTitle = activeCat ? CATEGORY_LABELS[activeCat] ?? "Properties" : "All properties"
+  const displayTitle = activeCat ? CATEGORY_LABELS[activeCat] : "All properties"
 
   return (
     <div className={styles.page}>
       <PropertiesToolbar
-        currentType={params.type}
+        currentType={activeType}
         currentState={params.state}
         currentSort={params.sort || "newest"}
-        verifiedOnly={params.verified === "true"}
       />
 
       <div className={styles.body}>
