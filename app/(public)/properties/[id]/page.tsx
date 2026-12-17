@@ -1,17 +1,26 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { MapPin, Bed, Bath, Ruler, Home, Check, Shield, MessageCircle, ArrowLeft, Share2 } from 'lucide-react'
+import Image from 'next/image'
+import type { Metadata } from 'next'
+import {
+  MapPin, Bed, Bath, Ruler, MessageCircle, ArrowLeft, ArrowRight, Shield, Check,
+} from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { Property, PropertyMedia, Profile } from '@/lib/types'
-import { generateWhatsAppLink, formatPriceRange, truncateText } from '@/lib/utils'
+import { generateWhatsAppLink, formatPriceRange, formatLandSize, truncateText } from '@/lib/utils'
 import { PropertyGallery } from '@/components/properties/property-gallery'
 import { PropertyCard } from '@/components/properties/property-card'
 import { MapWrapper } from '@/components/properties/map-wrapper'
-import type { Metadata } from 'next'
+import { ShareButton } from '@/components/properties/share-button'
 import styles from '@/styles/property-detail.module.css'
 
 interface PropertyPageProps {
   params: Promise<{ id: string }>
+}
+
+type PropertyWithRelations = Property & {
+  property_media: PropertyMedia[] | null
+  profiles: Profile | null
 }
 
 async function getProperty(id: string) {
@@ -24,7 +33,7 @@ async function getProperty(id: string) {
     .single()
 
   if (error || !data) return null
-  return data as Property & { property_media: PropertyMedia[]; profiles: Profile }
+  return data as unknown as PropertyWithRelations
 }
 
 export async function generateMetadata({ params }: PropertyPageProps): Promise<Metadata> {
@@ -32,7 +41,7 @@ export async function generateMetadata({ params }: PropertyPageProps): Promise<M
   const property = await getProperty(id)
   if (!property) return { title: 'Property Not Found' }
 
-  const images = (property.property_media || []).filter((m) => m.media_type === 'image')
+  const images = (property.property_media || []).filter((m) => m.media_type === 'image' && !m.is_deleted)
   const coverImage = images[0]
   const location = [property.city, property.lga, property.state].filter(Boolean).join(', ')
 
@@ -54,18 +63,75 @@ export async function generateMetadata({ params }: PropertyPageProps): Promise<M
   }
 }
 
+interface ContactCardProps {
+  seller: Profile | null
+  ownerName: string
+  ownerMeta: string
+  whatsappLink: string | null
+}
+
+function ContactCard({ seller, ownerName, ownerMeta, whatsappLink }: ContactCardProps) {
+  return (
+    <div className={styles.contactCard}>
+      <div className={styles.contactOwner}>
+        <div className={styles.contactAvatar}>
+          {seller?.avatar_url ? (
+            <Image
+              src={seller.avatar_url}
+              alt={ownerName}
+              fill
+              sizes="46px"
+              className={styles.contactAvatarImg}
+            />
+          ) : (
+            <span aria-hidden="true">{ownerName.charAt(0).toUpperCase()}</span>
+          )}
+        </div>
+        <div>
+          <strong className={styles.contactOwnerName}>{ownerName}</strong>
+          <span className={styles.contactOwnerMeta}>{ownerMeta}</span>
+        </div>
+      </div>
+
+      {whatsappLink ? (
+        <a
+          href={whatsappLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.contactWa}
+        >
+          <MessageCircle size={19} aria-hidden="true" />
+          Contact Seller
+        </a>
+      ) : (
+        <span className={styles.contactUnavailable}>
+          <MessageCircle size={19} aria-hidden="true" />
+          Contact details unavailable
+        </span>
+      )}
+
+      <div className={styles.contactSafe}>
+        <Shield size={16} aria-hidden="true" />
+        <p>
+          Never pay before inspecting. Meet the seller and confirm the property and its
+          documents before any payment.
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export default async function PropertyPage({ params }: PropertyPageProps) {
   const { id } = await params
   const property = await getProperty(id)
   if (!property) notFound()
 
-  const media = property.property_media || []
+  const media = (property.property_media || []).filter((m) => !m.is_deleted)
   const seller = property.profiles
-  const whatsappLink = generateWhatsAppLink(
-    seller?.whatsapp_number || '',
-    property.title,
-    property.id
-  )
+  const whatsappNumber = seller?.whatsapp_number?.replace(/\D/g, '') || ''
+  const whatsappLink = whatsappNumber
+    ? generateWhatsAppLink(whatsappNumber, property.title, property.id)
+    : null
 
   const locationParts = [property.city, property.lga, property.state, property.country].filter(Boolean)
 
@@ -78,96 +144,119 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         ? `${property.features.bedrooms}`
         : null
     if (bedroomCount) facts.push({ icon: <Bed size={20} />, value: bedroomCount, label: 'Bedrooms' })
-    if (property.features?.bathrooms) facts.push({ icon: <Bath size={20} />, value: `${property.features.bathrooms}`, label: 'Bathrooms' })
+    if (property.features?.bathrooms) {
+      facts.push({ icon: <Bath size={20} />, value: `${property.features.bathrooms}`, label: 'Bathrooms' })
+    }
   }
   if (property.features?.land_size) {
-    const unit = property.features.land_size_unit || 'sqm'
-    facts.push({ icon: <Ruler size={20} />, value: `${property.features.land_size} ${unit}`, label: property.property_type === 'house' ? 'Floor area' : 'Plot size' })
+    const area = property.features.land_size_unit
+      ? formatLandSize(property.features.land_size, property.features.land_size_unit)
+      : `${property.features.land_size.toLocaleString()} sqm`
+    facts.push({
+      icon: <Ruler size={20} />,
+      value: area,
+      label: property.property_type === 'house' ? 'Land area' : 'Plot size',
+    })
   }
-  facts.push({ icon: <Home size={20} />, value: property.property_type === 'house' ? 'House' : 'Land', label: 'Property type' })
+
+  const ownerName = seller?.company_name || seller?.username || 'Property owner'
+  const ownerMeta = seller?.company_name && seller?.username
+    ? `@${seller.username}`
+    : seller?.seller_type === 'developer'
+      ? 'Developer'
+      : seller?.seller_type === 'agent'
+        ? 'Agent'
+        : seller?.username
+          ? `@${seller.username}`
+          : 'Listed on StrongTower'
+
+  const features = property.features?.additional_features?.filter(Boolean) || []
 
   const supabase = await createClient()
+  const safeState = property.state.replace(/[(),."\\]/g, ' ').trim()
+  const similarFilter = safeState
+    ? `state.eq.${safeState},property_type.eq.${property.property_type}`
+    : `property_type.eq.${property.property_type}`
   const { data: similar } = await supabase
     .from('properties')
     .select(`*, property_media(*)`)
     .eq('status', 'active')
     .eq('is_deleted', false)
     .neq('id', property.id)
-    .or(`state.eq.${property.state},property_type.eq.${property.property_type}`)
+    .or(similarFilter)
     .limit(3)
     .order('created_at', { ascending: false })
 
   return (
     <main className={styles.page}>
       <div className={styles.wrap}>
-        <Link href="/properties" className={styles.back}>
-          <ArrowLeft size={16} />
-          Back to properties
-        </Link>
+        <div className={styles.topBar}>
+          <Link href="/properties" className={styles.back}>
+            <ArrowLeft size={17} aria-hidden="true" />
+            Properties
+          </Link>
+          <ShareButton title={property.title} />
+        </div>
 
         <PropertyGallery media={media} title={property.title} />
 
         <div className={styles.layout}>
           <div>
             <div className={styles.titleRow}>
-              <div>
-                <div className={styles.tags}>
-                  {property.status === 'active' && (
-                    <span className={styles.verifyBadge}>
-                      <Check size={14} />
-                      Verified listing
-                    </span>
-                  )}
-                  <span className={styles.typeBadge}>
-                    <Home size={14} />
-                    {property.property_type === 'house' ? 'House' : 'Land'}
-                  </span>
-                </div>
-                <h1 className={styles.title}>{property.title}</h1>
-                <p className={styles.location}>
-                  <MapPin size={16} />
-                  {locationParts.join(', ')}
-                </p>
+              <div className={styles.tags}>
+                <span className={styles.typeBadge}>
+                  {property.property_type === 'house' ? 'House' : 'Land'}
+                </span>
               </div>
-              <div className={styles.iconBtns}>
-                <button>
-                  <Share2 size={18} />
-                </button>
+              <h1 className={styles.title}>{property.title}</h1>
+              <p className={styles.location}>
+                <MapPin size={16} aria-hidden="true" />
+                {locationParts.join(', ')}
+              </p>
+            </div>
+
+            <div className={styles.priceBlock}>
+              <span className={styles.priceLabel}>Asking price</span>
+              <div className={styles.price}>
+                {formatPriceRange(property.price_min, property.price_max)}
               </div>
             </div>
 
             {facts.length > 0 && (
               <div className={styles.facts}>
-                {facts.map((f, i) => (
-                  <div key={i} className={styles.fact}>
-                    <span className={styles.factIcon}>{f.icon}</span>
-                    <div>
-                      <span className={styles.factValue}>{f.value}</span>
-                      <span className={styles.factLabel}> {f.label}</span>
-                    </div>
+                {facts.map((f) => (
+                  <div key={f.label} className={styles.fact}>
+                    <span className={styles.factIcon} aria-hidden="true">{f.icon}</span>
+                    <span className={styles.factValue}>{f.value}</span>
+                    <span className={styles.factLabel}>{f.label}</span>
                   </div>
                 ))}
               </div>
             )}
 
-            <section className={styles.section}>
-              <h2>About this property</h2>
-              <p>{property.description}</p>
-              <p>
-                This listing is offered directly by the verified owner — no agents, no middlemen.
-                Documents are available on request, and you can arrange an inspection at a time
-                that suits you. StrongTower confirms the title, owner identity and photographs
-                before any property earns its verified badge.
-              </p>
-            </section>
+            <div className={styles.inlineContact}>
+              <ContactCard
+                seller={seller}
+                ownerName={ownerName}
+                ownerMeta={ownerMeta}
+                whatsappLink={whatsappLink}
+              />
+            </div>
 
-            {property.features?.additional_features && property.features.additional_features.length > 0 && (
+            {property.description && (
               <section className={styles.section}>
-                <h2>What this place offers</h2>
+                <h2>About this property</h2>
+                <p className={styles.description}>{property.description}</p>
+              </section>
+            )}
+
+            {features.length > 0 && (
+              <section className={styles.section}>
+                <h2>Amenities &amp; specifications</h2>
                 <div className={styles.amenGrid}>
-                  {property.features.additional_features.map((f, i) => (
-                    <div key={i} className={styles.amen}>
-                      <Check size={17} />
+                  {features.map((f, i) => (
+                    <div key={`${f}-${i}`} className={styles.amen}>
+                      <Check size={17} aria-hidden="true" />
                       {f}
                     </div>
                   ))}
@@ -176,7 +265,12 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
             )}
 
             <section className={styles.section}>
-              <h2>Where you&apos;ll be</h2>
+              <div className={styles.sectionHead}>
+                <h2>Location</h2>
+                <span className={styles.sectionMeta}>
+                  {[property.city || property.lga, property.state].filter(Boolean).join(', ')}
+                </span>
+              </div>
               {property.latitude != null && property.longitude != null ? (
                 <MapWrapper
                   lat={Number(property.latitude)}
@@ -185,12 +279,8 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                 />
               ) : (
                 <div className={styles.map}>
-                  <span style={{ zIndex: 1, opacity: 0.5 }}>
-                    Map — {property.city || property.lga || property.state}
-                  </span>
-                  <div className={styles.mapPin}>
-                    <MapPin size={22} />
-                  </div>
+                  <MapPin size={26} aria-hidden="true" />
+                  <span>{locationParts.join(', ')}</span>
                 </div>
               )}
               <p className={styles.mapNote}>
@@ -200,53 +290,28 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
           </div>
 
           <aside className={styles.sidebar}>
-            <div className={styles.contactCard}>
-              <div className={styles.contactPrice}>
-                {formatPriceRange(property.price_min, property.price_max)}
-              </div>
-
-              <div className={styles.contactOwner}>
-                <div className={styles.contactAvatar}>
-                  <span style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--color-text-hint)' }}>
-                    {seller?.company_name?.[0] || seller?.username?.[0] || 'O'}
-                  </span>
-                </div>
-                <div>
-                  <strong className={styles.contactOwnerName}>
-                    {seller?.company_name || 'Property Owner'}
-                  </strong>
-                  <span className={styles.contactOwnerMeta}>
-                    Verified · Direct Owner
-                  </span>
-                </div>
-              </div>
-
-              <a
-                href={whatsappLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.contactWa}
-              >
-                <MessageCircle size={19} />
-                Contact Seller on WhatsApp
-              </a>
-
-              <div className={styles.contactSafe}>
-                <Shield size={16} />
-                <p>
-                  Never pay before inspecting.{' '}
-                  <Link href="/">Read our safety guide</Link>.
-                </p>
-              </div>
-            </div>
+            <ContactCard
+              seller={seller}
+              ownerName={ownerName}
+              ownerMeta={ownerMeta}
+              whatsappLink={whatsappLink}
+            />
           </aside>
         </div>
 
         {similar && similar.length > 0 && (
           <section className={styles.similar}>
-            <h2>More in {property.state}</h2>
+            <div className={styles.similarHead}>
+              <h2>Similar properties</h2>
+              <Link
+                href={`/properties?state=${encodeURIComponent(property.state)}`}
+                className={styles.similarLink}
+              >
+                View all <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
             <div className={styles.similarGrid}>
-              {similar.map((s: any) => (
+              {(similar as (Property & { property_media?: PropertyMedia[] })[]).map((s) => (
                 <PropertyCard key={s.id} property={s} />
               ))}
             </div>
@@ -255,18 +320,25 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
       </div>
 
       <div className={styles.mobileContact}>
-        <div className={styles.mcPrice}>
-          {formatPriceRange(property.price_min, property.price_max)}
+        <div>
+          <span className={styles.mcLabel}>Price</span>
+          <div className={styles.mcPrice}>
+            {formatPriceRange(property.price_min, property.price_max)}
+          </div>
         </div>
-        <a
-          href={whatsappLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.mcBtn}
-        >
-          <MessageCircle size={18} />
-          Contact
-        </a>
+        {whatsappLink ? (
+          <a
+            href={whatsappLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.mcBtn}
+          >
+            <MessageCircle size={18} aria-hidden="true" />
+            Contact
+          </a>
+        ) : (
+          <span className={styles.mcUnavailable}>Contact unavailable</span>
+        )}
       </div>
     </main>
   )

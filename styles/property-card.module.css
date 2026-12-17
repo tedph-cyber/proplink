@@ -2,17 +2,17 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  border: 1px solid rgba(255,245,235,0.055);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
   background: var(--color-surface);
   transition: transform 0.45s var(--ease-base), box-shadow 0.45s var(--ease-base), border-color 0.3s;
   height: 100%;
 }
 
 .card:hover {
-  transform: translateY(-6px);
+  transform: translateY(-4px);
   box-shadow: var(--shadow-modal);
-  border-color: transparent;
+  border-color: var(--color-border-hover);
 }
 
 .imageWrap {
@@ -23,15 +23,39 @@
   background: var(--color-surface-2);
 }
 
-.imageWrap img {
-  width: 100%;
-  height: 100%;
+.image {
   object-fit: cover;
   transition: transform 0.8s var(--ease-base);
 }
 
-.card:hover .imageWrap img {
-  transform: scale(1.06);
+.card:hover .image {
+  transform: scale(1.05);
+}
+
+.videoWrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.playBadge {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.9);
+  color: #1a1a1a;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
 }
 
 .badgeWrap {
@@ -46,13 +70,18 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  flex: 1;
+}
+
+.titleLink {
+  text-decoration: none;
 }
 
 .title {
-  font-family: var(--font-body);
-  font-size: 1.02rem;
+  font-family: var(--font-display);
+  font-size: 1.16rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.28;
   color: var(--color-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -65,77 +94,58 @@
 .location {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   font-size: 0.84rem;
   color: var(--color-text-muted);
   margin: 0;
-  flex-wrap: wrap;
-}
-
-.location > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
 }
 
 .location svg {
-  color: var(--color-text-hint);
+  color: var(--color-accent);
   flex-shrink: 0;
 }
 
-.verified {
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-.verified svg {
-  color: var(--color-accent) !important;
-}
-
-.specs {
+.priceRow {
   display: flex;
-  gap: 14px;
-  font-size: 0.84rem;
-  color: var(--color-text-muted);
-  margin-top: 1px;
-}
-
-.specs span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.specs svg {
-  color: var(--color-text-hint);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  margin-top: 2px;
 }
 
 .price {
-  margin-top: 2px;
-  font-size: 1.32rem;
   font-family: var(--font-display);
+  font-size: 1.28rem;
   font-weight: 600;
+  letter-spacing: -0.018em;
   color: var(--color-text);
-  border: none;
-  padding: 0;
+}
+
+.meta {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 .whatsappBtn {
-  margin-top: 10px;
+  margin-top: auto;
   width: 100%;
-  padding: 11px;
+  padding: 12px 14px;
   font-size: 0.9rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
   font-family: var(--font-body);
   font-weight: 600;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   border: none;
   cursor: pointer;
   background: var(--color-whatsapp);
   color: var(--color-whatsapp-on);
+  text-decoration: none;
   transition: transform 0.35s var(--ease-base), background 0.3s;
 }
 
@@ -143,10 +153,4 @@
   background: var(--color-whatsapp-hover);
   transform: translateY(-2px);
   box-shadow: var(--shadow-card-hover);
-}
-
-.featureTags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
 }

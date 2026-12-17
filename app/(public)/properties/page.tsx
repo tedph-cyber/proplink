@@ -27,8 +27,8 @@ type SearchParams = {
   type?: string
   state?: string
   sort?: string
-  verified?: string
   cat?: string
+  q?: string
 }
 
 export default async function PropertiesPage({
@@ -58,7 +58,24 @@ export default async function PropertiesPage({
     query = query.eq("state", params.state)
   }
 
-  const sortBy = params.sort || "newest"
+  const search = (params.q || "")
+    .trim()
+    .slice(0, 80)
+    .replace(/[%_*,()"\\]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+
+  if (search) {
+    const pattern = `%${search}%`
+    query = query.or(
+      `title.ilike.${pattern},city.ilike.${pattern},lga.ilike.${pattern},state.ilike.${pattern}`
+    )
+  }
+
+  const sortBy =
+    params.sort === "price-asc" || params.sort === "price-desc"
+      ? params.sort
+      : "newest"
   switch (sortBy) {
     case "price-asc":
       query = query.order("price_min", { ascending: true, nullsFirst: false })
@@ -84,27 +101,36 @@ export default async function PropertiesPage({
 
   const list = typedProperties || []
 
-  const displayTitle = activeCat ? CATEGORY_LABELS[activeCat] : "All properties"
+  const displayTitle = activeCat
+    ? CATEGORY_LABELS[activeCat]
+    : activeType === "house"
+      ? "Houses"
+      : activeType === "land"
+        ? "Land"
+        : "All properties"
+
+  const scope = params.state ? `in ${params.state}` : "across Nigeria"
 
   return (
     <div className={styles.page}>
+      <div className={styles.headWrap}>
+        <div className={styles.head}>
+          <div>
+            <p className={styles.eyebrow}>Property listings</p>
+            <h1 className={styles.title}>{displayTitle}</h1>
+          </div>
+          <p className={styles.count}>
+            {list.length} {list.length === 1 ? "property" : "properties"} {scope}
+          </p>
+        </div>
+      </div>
+
       <PropertiesToolbar
-        currentType={activeType}
         currentState={params.state}
-        currentSort={params.sort || "newest"}
+        currentSort={sortBy}
       />
 
       <div className={styles.body}>
-        <div className={styles.head}>
-          <div>
-            <h1 className={styles.title}>{displayTitle}</h1>
-            <p className={styles.count}>
-              {list.length}{" "}
-              {list.length === 1 ? "property" : "properties"} across Nigeria
-            </p>
-          </div>
-        </div>
-
         {list.length === 0 ? (
           <div className={styles.empty}>
             <h3>No properties match your search</h3>
