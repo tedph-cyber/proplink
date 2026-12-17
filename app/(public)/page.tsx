@@ -1,24 +1,21 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
-  Search, MapPin, Shield, MessageCircle, Sparkles,
-  ArrowUpRight, ArrowRight, Home as HomeIcon
+  ChevronDown, MapPin, Shield, Tag, ArrowRight, ArrowUpRight,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { NIGERIAN_STATES } from '@/lib/constants'
-import { estimateReadTime } from '@/lib/utils'
 import type { Property, PropertyMedia, BlogPost } from '@/lib/types'
 import { PropertyCard } from '@/components/properties/property-card'
 import { HowWeHelp } from '@/components/home/how-we-help'
-import { Button } from '@/components/ui/button'
 import styles from '@/styles/home.module.css'
 
-gsap.registerPlugin(ScrollTrigger)
+const HERO_IMAGE =
+  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80'
 
 /* ─── Search Bar ─── */
 function SearchBar() {
@@ -35,65 +32,67 @@ function SearchBar() {
 
   return (
     <div className={styles.searchbar}>
-      <div className={styles.searchbarFields}>
-        <label className={styles.sbField}>
-          <span className={styles.sbLabel}>Property type</span>
-          <div className={styles.sbInput}>
-            <HomeIcon size={16} />
-            <select value={type} onChange={e => setType(e.target.value)}>
-              <option value="">All types</option>
-              <option value="house">House</option>
-              <option value="land">Land</option>
-            </select>
-          </div>
-        </label>
-        <label className={styles.sbField}>
-          <span className={styles.sbLabel}>State</span>
-          <div className={styles.sbInput}>
-            <MapPin size={16} />
-            <select value={state} onChange={e => setState(e.target.value)}>
-              <option value="">Anywhere in Nigeria</option>
-              {NIGERIAN_STATES.map(s => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-          </div>
-        </label>
-        <button className={styles.sbGo} onClick={handleSearch} aria-label="Search">
-          <Search size={20} />
-          <span>Search properties</span>
-        </button>
-      </div>
+      <label className={styles.sbField}>
+        <span className={styles.sbLabel}>Property type</span>
+        <span className={styles.sbSelect}>
+          <select value={type} onChange={e => setType(e.target.value)}>
+            <option value="">All types</option>
+            <option value="house">House</option>
+            <option value="land">Land</option>
+          </select>
+          <ChevronDown size={16} aria-hidden="true" />
+        </span>
+      </label>
+      <label className={styles.sbField}>
+        <span className={styles.sbLabel}>State</span>
+        <span className={styles.sbSelect}>
+          <select value={state} onChange={e => setState(e.target.value)}>
+            <option value="">Anywhere in Nigeria</option>
+            {NIGERIAN_STATES.map(s => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+          <ChevronDown size={16} aria-hidden="true" />
+        </span>
+      </label>
+      <button className={styles.sbGo} onClick={handleSearch}>
+        Search properties
+      </button>
     </div>
   )
 }
 
 /* ─── Data ─── */
-const locations = [
-  { city: 'Lagos', sub: 'Lekki \u00b7 Ikoyi \u00b7 VI \u00b7 Ikeja' },
-  { city: 'Abuja', sub: 'Maitama \u00b7 Asokoro \u00b7 Wuse' },
-  { city: 'Port Harcourt', sub: 'GRA \u00b7 Trans-Amadi' },
-  { city: 'Ibadan', sub: 'Bodija \u00b7 Jericho' },
-  { city: 'Enugu', sub: 'GRA \u00b7 Independence Layout' },
-  { city: 'Kano', sub: 'Nassarawa \u00b7 Bompai' },
+const FEATURED_STATES = [
+  { label: 'Lagos', value: 'Lagos' },
+  { label: 'FCT Abuja', value: 'FCT' },
+  { label: 'Rivers', value: 'Rivers' },
+  { label: 'Oyo', value: 'Oyo' },
+  { label: 'Kano', value: 'Kano' },
+  { label: 'Enugu', value: 'Enugu' },
 ]
 
-const whyBenefits: [string, string, string][] = [
-  ['shield', 'Listed by the owner or developer', 'You deal with the person who actually owns the property \u2014 no agent chain.'],
-  ['chat', 'Talk directly on WhatsApp', 'Message the seller from any listing and ask your questions in your own words.'],
-  ['sparkle', 'Built for your phone', 'Browse, compare and enquire from anywhere in Nigeria or the diaspora.'],
+const WHY_BENEFITS = [
+  {
+    Icon: Shield,
+    title: 'Direct owner contact',
+    body: 'Message the owner or developer straight on WhatsApp — no agents or middlemen in between.',
+  },
+  {
+    Icon: MapPin,
+    title: 'Nationwide coverage',
+    body: 'Houses and land listed across Nigeria, from Lagos and Abuja to Port Harcourt, Kano and beyond.',
+  },
+  {
+    Icon: Tag,
+    title: 'Free to list',
+    body: 'Owners publish listings at no cost — no listing fees and no commission on a sale.',
+  },
 ]
 
-function whyIcon(name: string) {
-  switch (name) {
-    case 'shield': return <Shield size={20} />
-    case 'chat': return <MessageCircle size={20} />
-    case 'sparkle': return <Sparkles size={20} />
-    default: return null
-  }
+function formatCategory(category: string) {
+  return category.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 }
-
-const blogGradient = 'linear-gradient(135deg, #1e1a18, #13100e)'
 
 /* ─── Home ─── */
 export default function Home() {
@@ -101,8 +100,6 @@ export default function Home() {
   const [properties, setProperties] = useState<(Property & { property_media?: PropertyMedia[] })[]>([])
   const [posts, setPosts] = useState<BlogPost[]>([])
   const [loading, setLoading] = useState(true)
-  const whyMediaRef = useRef<HTMLDivElement>(null)
-  const whyFloatRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const supabase = createClient()
@@ -115,7 +112,7 @@ export default function Home() {
             .select('*, property_media(*), seller:profiles(whatsapp_number, company_name, username)')
             .eq('status', 'active')
             .eq('is_deleted', false)
-            .limit(6)
+            .limit(3)
             .order('created_at', { ascending: false }),
           supabase
             .from('blog_posts')
@@ -137,37 +134,39 @@ export default function Home() {
     fetchData()
   }, [])
 
-  useEffect(() => {
-    if (!whyMediaRef.current || !whyFloatRef.current) return
-    gsap.fromTo(
-      whyFloatRef.current,
-      { y: 20, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: whyMediaRef.current, start: 'top 80%' } }
-    )
-  }, [])
-
   return (
     <>
       {/* ═══════ HERO ═══════ */}
       <section className={styles.hero}>
-        <div className={styles.heroBg}>
-          <div className={styles.heroScrim} />
-        </div>
-        <div className={`wrap ${styles.heroInner}`}>
-          <p className={`${styles.eyebrow} ${styles.heroEyebrow}`}>StrongTower Holdings · Nigeria</p>
-          <h1 className={`${styles.display} ${styles.heroTitle}`}>
-            Building <em>Legacies</em>,<br />one property at a time
-          </h1>
-          <p className={styles.heroSub}>
-            Where trust meets opportunity — a marketplace built for the way Nigeria buys and sells real estate. No agents, no middlemen, no noise.
-          </p>
-          <SearchBar />
-          <p className={styles.heroTrust}>
-            Straight from owners and developers across Nigeria
-          </p>
-        </div>
-        <div className={styles.heroScroll} aria-hidden="true">
-          <span className={styles.heroScrollDot} />
+        <div className={`wrap ${styles.heroGrid}`}>
+          <div className={styles.heroCopy}>
+            <h1 className={`${styles.display} ${styles.heroTitle}`}>
+              Building <em>legacies</em>, one property at a time
+            </h1>
+            <p className={styles.heroSub}>
+              Nigerian homes and land, connected directly to property owners on WhatsApp.
+              No middlemen, no signup required.
+            </p>
+            <SearchBar />
+            <p className={styles.heroTrust}>
+              Browse freely &middot; Contact owners directly on WhatsApp &middot; No agents
+            </p>
+          </div>
+
+          <div className={styles.heroMedia}>
+            <Image
+              src={HERO_IMAGE}
+              alt="Modern home at dusk with warm interior lighting"
+              fill
+              priority
+              sizes="(max-width: 960px) 100vw, 45vw"
+              className={styles.heroImg}
+            />
+            <span className={styles.heroBadge}>
+              <Shield size={14} aria-hidden="true" />
+              Direct from owners
+            </span>
+          </div>
         </div>
       </section>
 
@@ -177,23 +176,30 @@ export default function Home() {
           <div className={styles.secHead}>
             <div>
               <p className={styles.eyebrow}>Handpicked</p>
-              <h2 className={`${styles.display} ${styles.secHeadTitle}`}>Featured homes worth the journey</h2>
+              <h2 className={`${styles.display} ${styles.secHeadTitle}`}>Featured properties</h2>
             </div>
-            <Button variant="ghost" onClick={() => router.push('/properties')}>
-              View all properties <ArrowRight size={18} />
-            </Button>
+            <Link href="/properties" className={styles.secLink}>
+              View all properties <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
           {loading ? (
             <div className={styles.featuredGrid}>
               {[1, 2, 3].map(i => (
-                <div key={i} style={{ aspectRatio: '4/3', borderRadius: 'var(--radius-lg)', background: 'var(--color-surface)' }} />
+                <div key={i} className={styles.skeleton} />
               ))}
             </div>
-          ) : (
+          ) : properties.length > 0 ? (
             <div className={styles.featuredGrid}>
               {properties.map(p => (
                 <PropertyCard key={p.id} property={p} />
               ))}
+            </div>
+          ) : (
+            <div className={styles.emptyState}>
+              <p>No listings yet — be the first to list a property.</p>
+              <button className={styles.ctaGhost} onClick={() => router.push('/register')}>
+                List your property
+              </button>
             </div>
           )}
         </div>
@@ -202,63 +208,68 @@ export default function Home() {
       {/* ═══════ HOW WE CAN HELP ═══════ */}
       <HowWeHelp />
 
-      {/* ═══════ LOCATIONS ═══════ */}
-      <section className={`${styles.section} ${styles.sectionTight} ${styles.locSection}`} id="locations">
+      {/* ═══════ EXPLORE BY STATE ═══════ */}
+      <section className={`${styles.section} ${styles.divided}`} id="states">
         <div className="wrap">
           <div className={styles.secHead}>
             <div>
               <p className={styles.eyebrow}>Explore Nigeria</p>
-              <h2 className={`${styles.display} ${styles.secHeadTitle}`}>Find your city</h2>
+              <h2 className={`${styles.display} ${styles.secHeadTitle}`}>Explore by state</h2>
             </div>
+            <Link href="/properties" className={styles.secLink}>
+              Browse listings <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
-          <div className={styles.locGrid}>
-            {locations.map((l) => (
-              <div key={l.city} className={styles.locTile}>
-                <button onClick={() => router.push(`/properties?state=${encodeURIComponent(l.city)}`)} className={styles.locBtn}>
-                  <div className={styles.locBg} />
-                  <div className={styles.locScrim} />
-                  <div className={styles.locContent}>
-                    <h3>{l.city}</h3>
-                    <p className={styles.locSub}>{l.sub}</p>
-                    <span className={styles.locCount}>
-                      Browse homes & land <ArrowUpRight size={15} />
-                    </span>
-                  </div>
-                </button>
-              </div>
+          <div className={styles.stateGrid}>
+            {FEATURED_STATES.map(s => (
+              <Link
+                key={s.value}
+                href={`/properties?state=${encodeURIComponent(s.value)}`}
+                className={styles.stateCard}
+              >
+                <span className={styles.stateTop}>
+                  <span className={styles.stateName}>{s.label}</span>
+                  <ArrowUpRight size={18} className={styles.stateArrow} aria-hidden="true" />
+                </span>
+                <span className={styles.stateLink}>
+                  Browse listings <ArrowRight size={14} aria-hidden="true" />
+                </span>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
       {/* ═══════ WHY US ═══════ */}
-      <section className={styles.section} id="why">
+      <section className={`${styles.section} ${styles.divided}`} id="why">
         <div className={`wrap ${styles.whyGrid}`}>
-          <div className={styles.whyMedia} ref={whyMediaRef}>
-            <Image src="/image/coolhouse.avif" alt="Modern Nigerian home" fill sizes="(max-width: 900px) 100vw, 50vw" className={styles.whyImg} />
-            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(12,11,10,0.7), rgba(12,11,10,0.05) 50%)' }} />
-            <div className={styles.whyFloat} ref={whyFloatRef}>
-              <span className={styles.whyFloatBadge}>
-                <Shield size={14} /> Direct listing
-              </span>
-              <p>Owner or developer · No agent chain · WhatsApp contact</p>
-            </div>
+          <div className={styles.whyMedia}>
+            <Image
+              src="/image/coolhouse.avif"
+              alt="Modern home with a swimming pool"
+              fill
+              sizes="(max-width: 960px) 100vw, 46vw"
+              className={styles.whyImg}
+            />
           </div>
-          <div>
-            <p className={styles.eyebrow}>The StrongTower advantage</p>
-            <h2 className={styles.display} style={{ fontSize: 'clamp(2rem,4vw,3.2rem)', margin: '12px 0 8px' }}>
-              Rooted in trust, built for <em>Nigeria</em>
+          <div className={styles.whyCopy}>
+            <h2 className={`${styles.display} ${styles.whyTitle}`}>
+              Rooted in trust, built for Nigeria
             </h2>
             <p className={styles.lead}>
-              Every listing is posted by the owner or developer, so you can talk to the person behind the property and move at your own pace.
+              We stripped away the noise of traditional real estate. StrongTower Holdings
+              connects you directly with property owners and developers — message them on
+              WhatsApp and move at your own pace.
             </p>
             <div className={styles.whyList}>
-              {whyBenefits.map(([ic, h, b], i) => (
-                <div key={i} className={styles.whyItem}>
-                  <span className={styles.whyIc}>{whyIcon(ic)}</span>
+              {WHY_BENEFITS.map(({ Icon, title, body }) => (
+                <div key={title} className={styles.whyItem}>
+                  <span className={styles.whyIc} aria-hidden="true">
+                    <Icon size={20} />
+                  </span>
                   <div>
-                    <h4>{h}</h4>
-                    <p>{b}</p>
+                    <h4>{title}</h4>
+                    <p>{body}</p>
                   </div>
                 </div>
               ))}
@@ -268,48 +279,33 @@ export default function Home() {
       </section>
 
       {/* ═══════ BLOG ═══════ */}
-      <section className={styles.section} id="blog">
+      <section className={`${styles.section} ${styles.divided}`} id="blog">
         <div className="wrap">
           <div className={styles.secHead}>
             <div>
-              <p className={styles.eyebrow}>From the journal</p>
+              <p className={styles.eyebrow}>The foundation</p>
               <h2 className={`${styles.display} ${styles.secHeadTitle}`}>Know before you buy</h2>
             </div>
-            <Button variant="ghost" onClick={() => router.push('/blog')}>
-              All articles <ArrowRight size={18} />
-            </Button>
+            <Link href="/blog" className={styles.secLink}>
+              All articles <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
           {loading ? (
             <div className={styles.blogGrid}>
               {[1, 2, 3].map(i => (
-                <div key={i} style={{ aspectRatio: '16/10', borderRadius: 'var(--radius-lg)', background: 'var(--color-surface)' }} />
+                <div key={i} className={`${styles.skeleton} ${styles.skeletonTall}`} />
               ))}
             </div>
           ) : posts.length > 0 ? (
             <div className={styles.blogGrid}>
               {posts.map(p => (
-                <article key={p.id} className={styles.blogCard} onClick={() => router.push(`/blog/${p.slug}`)}>
-                  <div className={styles.blogMedia}>
-                    {p.cover_image_url ? (
-                      <Image
-                        src={p.cover_image_url}
-                        alt=""
-                        fill
-                        sizes="(max-width: 900px) 100vw, 33vw"
-                        className={styles.blogImage}
-                      />
-                    ) : (
-                      <div style={{ width: '100%', height: '100%', background: blogGradient }} />
-                    )}
-                  </div>
-                  <div className={styles.blogBody}>
-                    <span className={styles.pill}>{p.category.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</span>
-                    <h3>{p.title}</h3>
-                    <span className={styles.blogRead}>
-                      {estimateReadTime(p.content)} min read <ArrowUpRight size={14} />
-                    </span>
-                  </div>
-                </article>
+                <Link key={p.id} href={`/blog/${p.slug}`} className={styles.blogCard}>
+                  <span className={styles.blogCat}>{formatCategory(p.category)}</span>
+                  <h3 className={styles.blogTitle}>{p.title}</h3>
+                  <span className={styles.blogRead}>
+                    Read article <ArrowRight size={15} aria-hidden="true" />
+                  </span>
+                </Link>
               ))}
             </div>
           ) : null}
@@ -317,17 +313,22 @@ export default function Home() {
       </section>
 
       {/* ═══════ CTA ═══════ */}
-      <section className={styles.ctaBand}>
-        <div className={styles.ctaGlow} aria-hidden="true" />
-        <div className={`wrap ${styles.ctaInner}`}>
-          <div className={styles.ctaContent}>
-            <p className={styles.eyebrow}>List with StrongTower</p>
-            <h2 className={styles.display}>Your next chapter is a <em>listing</em> away</h2>
-            <p>Put your property in front of buyers across Nigeria and the diaspora. Listing is free — your legacy starts here.</p>
+      <section className={`${styles.section} ${styles.divided} ${styles.ctaSection}`}>
+        <div className="wrap">
+          <div className={styles.ctaPanel}>
+            <div className={styles.ctaCopy}>
+              <h2 className={styles.display}>
+                Your next chapter is a <em>listing</em> away
+              </h2>
+              <p>
+                List your property in minutes or browse homes and land across Nigeria —
+                no account needed to browse.
+              </p>
+            </div>
             <div className={styles.ctaActions}>
-              <Button variant="primary" size="lg" onClick={() => router.push('/register')}>
+              <button className={styles.ctaPrimary} onClick={() => router.push('/register')}>
                 List your property
-              </Button>
+              </button>
               <button className={styles.ctaGhost} onClick={() => router.push('/properties')}>
                 Browse properties
               </button>
