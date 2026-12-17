@@ -138,42 +138,6 @@
   flex-wrap: wrap;
   animation: heroIn 1s var(--ease-base) 0.36s both;
 }
-.trustAvatars {
-  display: flex;
-}
-.trustAv {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-pill);
-  border: 2px solid var(--color-bg);
-  overflow: hidden;
-  position: relative;
-  margin-left: -10px;
-  background: var(--color-surface-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.65rem;
-  color: var(--color-text-muted);
-}
-.trustAv:first-child {
-  margin-left: 0;
-}
-.trustText {
-  color: var(--color-text-muted);
-  font-size: 0.92rem;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.trustText strong {
-  color: var(--color-text);
-}
-.stars {
-  display: inline-flex;
-  gap: 2px;
-  color: var(--color-accent);
-}
 
 /* ── Scroll indicator ───────────────────────────────── */
 .heroScroll {
@@ -248,38 +212,6 @@
   color: var(--color-text-muted);
 }
 
-/* ── Stats band ─────────────────────────────────────── */
-.statsBand {
-  background: var(--color-bg);
-  padding: clamp(40px, 6vw, 72px) 0;
-}
-.statsGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-}
-.stat {
-  text-align: center;
-  border-left: 1px solid rgba(245,240,232,0.14);
-  padding: 0 12px;
-}
-.stat:first-child {
-  border-left: none;
-}
-.statNum {
-  font-family: var(--font-display);
-  font-size: clamp(2.6rem, 5vw, 4rem);
-  line-height: 1;
-  color: var(--color-accent);
-}
-.statLabel {
-  font-size: 0.92rem;
-  color: var(--color-text-muted);
-  margin-top: 10px;
-  max-width: 16ch;
-  margin-inline: auto;
-}
-
 /* ── Featured grid ──────────────────────────────────── */
 .featuredGrid {
   display: grid;
@@ -301,9 +233,6 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
   position: relative;
-}
-.locTileLg {
-  grid-row: span 2;
 }
 .locBtn {
   display: block;
@@ -358,47 +287,6 @@
 }
 .locTile:hover .locCount {
   gap: 11px;
-}
-
-/* ── How it works ───────────────────────────────────── */
-.howSection {
-  background: var(--color-surface);
-}
-.howGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-.howStep {
-  padding: 36px 30px;
-  border-radius: var(--radius-lg);
-  background: rgba(245,240,232,0.04);
-  border: 1px solid rgba(245,240,232,0.09);
-  transition: transform 0.4s var(--ease-base), background 0.4s;
-}
-.howStep:hover {
-  transform: translateY(-6px);
-  background: rgba(245,240,232,0.07);
-}
-.howNum {
-  font-family: var(--font-display);
-  font-size: 3.4rem;
-  color: var(--color-accent);
-  line-height: 1;
-  display: block;
-  margin-bottom: 18px;
-}
-.howStep h3 {
-  font-size: 1.3rem;
-  font-weight: 600;
-  margin: 0 0 10px;
-  color: var(--color-text);
-}
-.howStep p {
-  color: var(--color-text-muted);
-  line-height: 1.6;
-  margin: 0;
-  font-size: 0.96rem;
 }
 
 /* ── Why us ─────────────────────────────────────────── */
@@ -487,82 +375,9 @@
   line-height: 1.55;
   font-size: 0.94rem;
 }
-
-/* ── Testimonials ───────────────────────────────────── */
-.testiSection {
-  background: var(--color-surface);
-  overflow: hidden;
-}
-.testiMarqueeWrap {
-  width: 100%;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-}
-.testiMarquee {
-  display: flex;
-  gap: 20px;
-  width: max-content;
-  animation: marquee 46s linear infinite;
-}
-.testiMarquee:hover {
-  animation-play-state: paused;
-}
 @keyframes marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
-}
-.testiCard {
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: 26px;
-  width: 380px;
-  flex-shrink: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.testiStars {
-  display: inline-flex;
-  gap: 2px;
-  color: var(--color-accent);
-}
-.testiCard blockquote {
-  margin: 0;
-  font-size: 1.04rem;
-  line-height: 1.6;
-  color: var(--color-text);
-  font-family: var(--font-display);
-}
-.testiCard figcaption {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.testiAv {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-  flex-shrink: 0;
-  background: var(--color-surface-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  color: var(--color-text-muted);
-}
-.testiName {
-  display: block;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-.testiRole {
-  display: block;
-  font-size: 0.84rem;
-  color: var(--color-text-muted);
-  font-style: normal;
 }
 
 /* ── Blog ───────────────────────────────────────────── */
@@ -696,16 +511,17 @@
 
 /* ── Responsive ─────────────────────────────────────── */
 @media (max-width: 1000px) {
-  .featuredGrid,
-  .blogGrid,
-  .howGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
   .whyGrid {
     grid-template-columns: 1fr;
   }
   .whyMedia {
     max-width: 520px;
+  }
+}
+@media (max-width: 900px) {
+  .featuredGrid,
+  .blogGrid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 @media (max-width: 860px) {
@@ -723,19 +539,9 @@
     padding: 14px;
     justify-content: center;
   }
-  .statsGrid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 32px 16px;
-  }
-  .stat:nth-child(3) {
-    border-left: none;
-  }
   .locGrid {
     grid-template-columns: repeat(2, 1fr);
     grid-auto-rows: 180px;
-  }
-  .locTileLg {
-    grid-row: span 1;
   }
   .secHead {
     flex-direction: column;
@@ -743,20 +549,8 @@
   }
 }
 @media (max-width: 640px) {
-  .featuredGrid,
-  .blogGrid,
-  .howGrid {
-    grid-template-columns: 1fr;
-  }
-  .statsGrid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px 12px;
-  }
   .hero {
     min-height: 92svh;
-  }
-  .heroScrim {
-    background: linear-gradient(0deg, rgba(12,11,10,0.95) 8%, rgba(12,11,10,0.5) 70%);
   }
   .sbField {
     flex: 1 1 100%;
@@ -764,8 +558,9 @@
   .sbField + .sbField {
     border-top: 1px solid var(--color-border);
   }
-  .testiCard {
-    width: 80vw;
+  .featuredGrid,
+  .blogGrid {
+    grid-template-columns: 1fr;
   }
   .blogBody h3 {
     font-size: 1.45rem;
@@ -783,9 +578,6 @@
 
 /* ── Reduced motion ─────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .testiMarquee {
-    animation: none;
-  }
   .heroScrollDot {
     animation: none;
   }

@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { PropertyType, PropertyFeatures, HouseType, BedroomCategory, LandSizeUnit, ListingCategory } from '@/lib/types'
-import { NIGERIAN_STATES, STATE_LGA_MAPPING_SIMPLIFIED, HOUSE_TYPES, BEDROOM_CATEGORIES, LAND_SIZE_UNITS, LISTING_CATEGORIES } from '@/lib/constants'
+import { NIGERIAN_STATES, STATE_LGA_MAPPING, HOUSE_TYPES, BEDROOM_CATEGORIES, LAND_SIZE_UNITS, LISTING_CATEGORIES } from '@/lib/constants'
 import { geocodeAndUpdateProperty } from '@/lib/actions/geocode-property'
 import styles from '@/styles/admin.module.css'
 
@@ -36,7 +36,7 @@ export default function NewPropertyPage() {
   })
 
   const availableLGAs = useMemo(() => {
-    return formData.state ? (STATE_LGA_MAPPING_SIMPLIFIED[formData.state] || []) : []
+    return formData.state ? (STATE_LGA_MAPPING[formData.state] || []) : []
   }, [formData.state])
 
   const [mediaFiles, setMediaFiles] = useState<File[]>([])
@@ -371,15 +371,12 @@ export default function NewPropertyPage() {
         <div className={styles.formSidebar}>
           <div className={styles.formSidebarSticky}>
             <div className={styles.sidebarTipCard}>
-              <div className={styles.sidebarTipImage + ' bg-[var(--color-surface-2)]'}>
-                <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&auto=format&fit=crop" alt="" className={styles.sidebarTipImg} />
-              </div>
               <h3 className={styles.sidebarTipTitle}>Curator&apos;s Tip</h3>
               <ul className={styles.sidebarTipList}>
                 {[
-                  { icon: '✓', text: 'Detailed titles attract <strong class="text-[var(--color-text)] font-bold">40% more engagement</strong> than generic ones.' },
-                  { icon: '💡', text: 'Ensure the price reflects current market values in your LGA.' },
-                  { icon: '🛡', text: 'Your contact info is never shared until a buyer is verified by StrongTower Holdings.' },
+                  { icon: '✓', text: 'Use a clear, specific title — the property type, area and size.' },
+                  { icon: '💡', text: 'Set a price you can justify for that LGA and property type.' },
+                  { icon: '🛡', text: 'Add real photos of the property; listings with photos are easier to trust.' },
                 ].map(({ icon, text }) => (
                   <li key={icon} className={styles.sidebarTipItem}>
                     <span className={styles.sidebarTipAccent}>{icon}</span>

@@ -127,7 +127,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
 
         {typedPost.cover_image_url && (
           <div className={styles.coverWrap}>
-            <img src={typedPost.cover_image_url} alt={typedPost.title} />
+            <img src={typedPost.cover_image_url} alt={typedPost.title}  loading="lazy" decoding="async" />
           </div>
         )}
 

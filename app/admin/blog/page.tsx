@@ -139,7 +139,7 @@ export default async function AdminBlogPage(props: { searchParams?: Promise<{ st
                       <div className="flex items-center gap-5">
                         <div className={styles.blogThumb}>
                           {post.cover_image_url ? (
-                            <img src={post.cover_image_url} alt={post.title} className={styles.blogThumbImg} />
+                            <img src={post.cover_image_url} alt={post.title} className={styles.blogThumbImg}  loading="lazy" decoding="async" />
                           ) : (
                             <div className={`${styles.blogThumbPlaceholder} bg-gradient-to-br from-[var(--color-surface-2)] to-[var(--color-surface)]`} />
                           )}
@@ -218,7 +218,7 @@ export default async function AdminBlogPage(props: { searchParams?: Promise<{ st
                 <div className={styles.blogCardTop}>
                   <div className={styles.blogCardThumb}>
                     {post.cover_image_url ? (
-                      <img src={post.cover_image_url} alt={post.title} className={styles.blogCardThumbImg} />
+                      <img src={post.cover_image_url} alt={post.title} className={styles.blogCardThumbImg}  loading="lazy" decoding="async" />
                     ) : (
                       <div className={`${styles.blogThumbPlaceholder} bg-gradient-to-br from-[var(--color-surface-2)] to-[var(--color-surface)]`} />
                     )}

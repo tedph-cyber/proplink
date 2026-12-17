@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback } from 'react'
+import Image from 'next/image'
 import { ChevronLeft, ChevronRight, X, Grid3X3, Play } from 'lucide-react'
 import { PropertyMedia } from '@/lib/types'
 
@@ -61,12 +62,12 @@ function MediaThumb({ item, title, onClick }: { item: PropertyMedia; title: stri
     )
   }
   return (
-    <img
+    <Image
       src={item.media_url}
       alt={title}
+      fill
+      sizes="(max-width: 900px) 100vw, 66vw"
       style={{
-        width: '100%',
-        height: '100%',
         objectFit: 'cover',
         transition: 'transform 0.8s var(--ease-base)',
       }}

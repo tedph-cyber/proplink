@@ -102,7 +102,7 @@ export default async function PreviewBlogPostPage({ params }: { params: Promise<
               src={typedPost.cover_image_url}
               alt={typedPost.title}
               className="w-full h-full object-cover"
-            />
+             loading="lazy" decoding="async" />
           </div>
         )}
 

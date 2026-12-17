@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
 import { Profile, Property, PropertyMedia } from '@/lib/types'
 import { formatPriceRange, formatLocation } from '@/lib/utils'
@@ -86,7 +87,7 @@ export default async function AdminSellerDetailPage(props: { params: Promise<{ i
             <div className="flex items-start gap-6">
               <div className={'w-16 h-16 rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-[var(--color-surface-2)] to-[var(--color-surface)] flex items-center justify-center'}>
                 {seller.avatar_url ? (
-                  <img src={seller.avatar_url} alt="" className="w-full h-full object-cover" />
+                  <Image src={seller.avatar_url} alt="" width={64} height={64} className="object-cover" />
                 ) : (
                   <span className="text-xl font-bold text-[var(--color-accent)]">{avatarLetter}</span>
                 )}
@@ -189,7 +190,7 @@ export default async function AdminSellerDetailPage(props: { params: Promise<{ i
                           <div className="flex items-center gap-3">
                             <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-[var(--color-surface-2)]">
                               {firstImage ? (
-                                <img src={firstImage.media_url} alt={property.title} className="w-full h-full object-cover" />
+                                <Image src={firstImage.media_url} alt={property.title} width={48} height={48} className="object-cover" />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center">
                                   <svg className="w-5 h-5 text-[var(--color-text-hint)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">

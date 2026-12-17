@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { Property, PropertyMedia } from '@/lib/types'
@@ -71,7 +72,13 @@ export default async function MyPropertiesPage() {
                   {/* Property Image */}
                   <div className={styles.dashPropertyImageWrap + ' aspect-[4/3] md:aspect-auto md:h-full'}>
                     {firstImage ? (
-                      <img src={firstImage.media_url} alt={property.title} className={styles.dashPropertyImage} />
+                      <Image
+                        src={firstImage.media_url}
+                        alt={property.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 320px"
+                        className={styles.dashPropertyImage}
+                      />
                     ) : (
                       <div className="flex h-full items-center justify-center">
                         <svg className="h-12 w-12 text-[var(--color-text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">

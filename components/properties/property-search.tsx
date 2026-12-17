@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect, useMemo } from 'react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { NIGERIAN_STATES, STATE_LGA_MAPPING_SIMPLIFIED, HOUSE_TYPES, BEDROOM_CATEGORIES, LAND_SIZE_UNITS } from '@/lib/constants'
+import { NIGERIAN_STATES, STATE_LGA_MAPPING, HOUSE_TYPES, BEDROOM_CATEGORIES, LAND_SIZE_UNITS } from '@/lib/constants'
 import { getHouseTypeLabel, getBedroomLabel, getLandSizeUnitDisplay } from '@/lib/utils'
 
 function Chip({
@@ -54,7 +54,7 @@ export function PropertySearch() {
   const [showFilters, setShowFilters] = useState(false)
 
   const availableLGAs = useMemo(() => {
-    return state ? (STATE_LGA_MAPPING_SIMPLIFIED[state] || []) : []
+    return state ? (STATE_LGA_MAPPING[state] || []) : []
   }, [state])
 
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
 import { Property, PropertyMedia, Profile } from '@/lib/types'
 import { formatPriceRange } from '@/lib/utils'
@@ -106,7 +107,13 @@ export default async function AdminPropertiesPage() {
                 {/* Thumbnail */}
                 <div className={styles.propertyThumb}>
                   {firstImage ? (
-                    <img src={firstImage.media_url} alt={property.title} className={styles.propertyThumbImg} />
+                    <Image
+                      src={firstImage.media_url}
+                      alt={property.title}
+                      width={96}
+                      height={96}
+                      className={styles.propertyThumbImg}
+                    />
                   ) : (
                     <div className={styles.propertyThumbPlaceholder}>
                       <svg className={styles.propertyThumbIcon + ' text-[#b2c5ff]'} fill="none" stroke="currentColor" viewBox="0 0 24 24">

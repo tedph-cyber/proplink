@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
 import { Profile } from '@/lib/types'
 import styles from '@/styles/admin.module.css'
@@ -101,7 +102,7 @@ export default async function AdminSellersPage() {
                       <div className={styles.userBadge}>
                         <div className={styles.userAvatar + ' bg-gradient-to-br from-[var(--color-surface-2)] to-[var(--color-surface)] overflow-hidden'}>
                           {seller.avatar_url ? (
-                            <img src={seller.avatar_url} alt="" className="w-full h-full object-cover" />
+                            <Image src={seller.avatar_url} alt="" width={40} height={40} className="object-cover" />
                           ) : (
                             <span className={styles.userAvatarLetter}>
                               {(seller.company_name || seller.username || 'S').charAt(0).toUpperCase()}

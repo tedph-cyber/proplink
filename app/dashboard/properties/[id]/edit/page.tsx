@@ -1,13 +1,14 @@
 'use client'
 
 import { useState, useEffect, useMemo, use } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { PropertyType, PropertyFeatures, Property, PropertyMedia, HouseType, BedroomCategory, LandSizeUnit, ListingCategory } from '@/lib/types'
-import { NIGERIAN_STATES, STATE_LGA_MAPPING_SIMPLIFIED, HOUSE_TYPES, BEDROOM_CATEGORIES, LAND_SIZE_UNITS, LISTING_CATEGORIES } from '@/lib/constants'
+import { NIGERIAN_STATES, STATE_LGA_MAPPING, HOUSE_TYPES, BEDROOM_CATEGORIES, LAND_SIZE_UNITS, LISTING_CATEGORIES } from '@/lib/constants'
 import { geocodeAndUpdateProperty } from '@/lib/actions/geocode-property'
 import { softDeletePayload } from '@/lib/server/soft-delete'
 import styles from '@/styles/admin.module.css'
@@ -46,7 +47,7 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
 
   // Get LGAs for selected state
   const availableLGAs = useMemo(() => {
-    return formData.state ? (STATE_LGA_MAPPING_SIMPLIFIED[formData.state] || []) : []
+    return formData.state ? (STATE_LGA_MAPPING[formData.state] || []) : []
   }, [formData.state])
 
   const [newMediaFiles, setNewMediaFiles] = useState<File[]>([])
@@ -559,7 +560,13 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
                     className={mediaToDelete.includes(media.id) ? styles.editMediaItemDimmed : styles.editMediaItem}
                   >
                     {media.media_type === 'image' ? (
-                      <img src={media.media_url} alt="Property" className={styles.editMediaThumb} />
+                      <Image
+                        src={media.media_url}
+                        alt="Property"
+                        width={160}
+                        height={128}
+                        className={styles.editMediaThumb}
+                      />
                     ) : (
                       <video src={media.media_url} className={styles.editMediaThumb} />
                     )}
