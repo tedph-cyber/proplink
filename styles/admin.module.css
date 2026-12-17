@@ -1703,33 +1703,17 @@
 /* ─── Dashboard Hero ───────────────────────────── */
 .heroBanner {
   position: relative;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   overflow: hidden;
   background: var(--color-surface);
-  min-height: 180px;
   display: flex;
   align-items: center;
   padding: var(--space-8);
 }
 
-.heroOverlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(12,11,10,.92) 0%, rgba(12,11,10,.55) 60%, rgba(12,11,10,.2) 100%);
-  z-index: 1;
-}
-
-.heroBg {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
 .heroContent {
   position: relative;
-  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -1757,8 +1741,7 @@
 
 @media (max-width: 767px) {
   .heroBanner {
-    padding: var(--space-8);
-    min-height: 160px;
+    padding: var(--space-6);
   }
 
   .heroTitle {

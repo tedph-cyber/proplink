@@ -59,7 +59,7 @@
 .card {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: rgba(245, 240, 232, 0.03);
+  background: var(--color-surface);
   overflow: hidden;
   transition: border-color 0.3s var(--ease-base), background 0.3s var(--ease-base);
 }

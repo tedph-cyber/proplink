@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { MapPin, Bed, Bath, Ruler, MessageCircle, Play } from 'lucide-react'
 import { Property, PropertyMedia } from '@/lib/types'
 import { formatPriceRange, formatLocation, getBedroomLabel, formatLandSize } from '@/lib/utils'
@@ -52,7 +53,12 @@ export function PropertyCard({ property }: PropertyCardProps) {
             </div>
           </div>
         ) : (
-          <img src={imageUrl} alt={property.title} />
+          <Image
+            src={imageUrl}
+            alt={property.title}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          />
         )}
         <div className={styles.badgeWrap}>
           <Badge variant={property.property_type === 'house' ? 'typeHouse' : 'typeLand'}>

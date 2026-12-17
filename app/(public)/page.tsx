@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { NIGERIAN_STATES } from '@/lib/constants'
+import { estimateReadTime } from '@/lib/utils'
 import type { Property, PropertyMedia, BlogPost } from '@/lib/types'
 import { PropertyCard } from '@/components/properties/property-card'
 import { HowWeHelp } from '@/components/home/how-we-help'
@@ -233,7 +235,7 @@ export default function Home() {
       <section className={styles.section} id="why">
         <div className={`wrap ${styles.whyGrid}`}>
           <div className={styles.whyMedia} ref={whyMediaRef}>
-            <img src="/image/coolhouse.avif" alt="Modern Nigerian home" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+            <Image src="/image/coolhouse.avif" alt="Modern Nigerian home" fill sizes="(max-width: 900px) 100vw, 50vw" className={styles.whyImg} />
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(12,11,10,0.7), rgba(12,11,10,0.05) 50%)' }} />
             <div className={styles.whyFloat} ref={whyFloatRef}>
               <span className={styles.whyFloatBadge}>
@@ -288,13 +290,23 @@ export default function Home() {
               {posts.map(p => (
                 <article key={p.id} className={styles.blogCard} onClick={() => router.push(`/blog/${p.slug}`)}>
                   <div className={styles.blogMedia}>
-                    <div style={{ width: '100%', height: '100%', background: blogGradient }} />
+                    {p.cover_image_url ? (
+                      <Image
+                        src={p.cover_image_url}
+                        alt=""
+                        fill
+                        sizes="(max-width: 900px) 100vw, 33vw"
+                        className={styles.blogImage}
+                      />
+                    ) : (
+                      <div style={{ width: '100%', height: '100%', background: blogGradient }} />
+                    )}
                   </div>
                   <div className={styles.blogBody}>
                     <span className={styles.pill}>{p.category.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</span>
                     <h3>{p.title}</h3>
                     <span className={styles.blogRead}>
-                      {p.excerpt ? `${Math.max(1, Math.round(p.excerpt.split(' ').length / 200))} min read` : 'Read article'} <ArrowUpRight size={14} />
+                      {estimateReadTime(p.content)} min read <ArrowUpRight size={14} />
                     </span>
                   </div>
                 </article>

@@ -40,6 +40,13 @@ a {
 }
 
 /* ─── Layout Container System ─────────────────── */
+.wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 5vw, 24px);
+}
+
 .container-base {
   width: 100%;
   max-width: 1280px;

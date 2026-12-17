@@ -183,7 +183,7 @@
   transform: translateX(-50%);
   width: 26px;
   height: 42px;
-  border: 1.5px solid rgba(245,240,232,0.4);
+  border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
   z-index: 2;
 }
@@ -334,7 +334,7 @@
   position: absolute;
   inset: auto 0 0 0;
   padding: 22px;
-  color: var(--color-text);
+  color: #f5f0e8;
   z-index: 2;
 }
 .locContent h3 {
@@ -345,7 +345,7 @@
 .locSub {
   margin: 4px 0 10px;
   font-size: 0.86rem;
-  color: var(--color-text-muted);
+  color: rgba(245, 240, 232, 0.72);
 }
 .locCount {
   display: inline-flex;
@@ -415,6 +415,9 @@
   overflow: hidden;
   box-shadow: var(--shadow-modal);
   background: var(--color-surface-2);
+}
+.whyImg {
+  object-fit: cover;
 }
 .whyFloat {
   position: absolute;
@@ -580,11 +583,16 @@
   border-radius: var(--radius-lg);
   background: var(--color-surface-2);
 }
+.blogMedia img,
 .blogMedia div {
   transition: transform 0.8s var(--ease-base);
 }
+.blogCard:hover .blogMedia img,
 .blogCard:hover .blogMedia div {
   transform: scale(1.06);
+}
+.blogImage {
+  object-fit: cover;
 }
 .blogBody {
   padding: 18px 4px 0;
@@ -617,7 +625,7 @@
   border-radius: var(--radius-pill);
   background: var(--color-surface-2);
   color: var(--color-text-muted);
-  border: 1px solid rgba(245,240,232,0.055);
+  border: 1px solid var(--color-border);
 }
 
 /* ── CTA band ───────────────────────────────────────── */
@@ -668,7 +676,7 @@
 .ctaGhost {
   background: transparent;
   color: var(--color-text);
-  border: 1.5px solid rgba(245,240,232,0.3);
+  border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
   padding: 16px 28px;
   font-family: var(--font-body);
