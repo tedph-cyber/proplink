@@ -39,7 +39,7 @@ export const metadata: Metadata = {
       "Browse houses and land for sale across Nigeria. Contact owners directly — no agents, no middlemen.",
   },
   icons: {
-    icon: '/icon.svg',
+    icon: '/favicon.ico',
   },
 };
 
