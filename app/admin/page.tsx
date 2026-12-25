@@ -66,12 +66,12 @@ export default async function AdminDashboardPage() {
       </header>
 
       {/* Stats */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <section className={styles.adminStatsGrid}>
         {stats.map(({ label, value, icon }) => (
           <div key={label} className={styles.statCardSurface}>
-            <div className="flex justify-between items-start mb-4">
+            <div className={styles.adminStatTop}>
               <p className={styles.statLabelMuted}>{label}</p>
-              <svg className="w-5 h-5 text-[var(--color-text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className={styles.adminStatIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d={icon} />
               </svg>
             </div>
@@ -84,14 +84,14 @@ export default async function AdminDashboardPage() {
       <section className={styles.actionGrid}>
         {quickLinks.map(({ href, label, sub }) => (
           <Link key={href} href={href} className={styles.actionCard}>
-            <div className="p-3 rounded-lg bg-[var(--color-accent-muted)] text-[var(--color-accent)] flex-shrink-0">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+            <div className={styles.adminActionIconBox}>
+              <svg className={styles.adminActionIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
             </div>
-            <div className="flex-1">
+            <div className={styles.adminActionBody}>
               <p className={styles.actionLabel}>{label}</p>
               <p className={styles.actionDesc}>{sub}</p>
             </div>
-            <svg className="w-4 h-4 text-[var(--color-text-muted)] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className={styles.adminActionArrow} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
           </Link>
@@ -110,9 +110,9 @@ export default async function AdminDashboardPage() {
           </Link>
         </div>
         {recent.length === 0 ? (
-          <p className="px-6 py-8 text-sm text-[var(--color-text-muted)]">No properties yet.</p>
+          <p className={styles.adminTableEmpty}>No properties yet.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className={styles.adminTableScroll}>
             <table className={styles.table}>
               <thead>
                 <tr className={styles.tableHead}>
@@ -127,10 +127,10 @@ export default async function AdminDashboardPage() {
                 {recent.map((p) => (
                   <tr key={p.id} className={styles.tableRow}>
                     <td className={styles.tableTdWide}>
-                      <Link href={`/properties/${p.id}`} className="font-medium text-[var(--color-text)]">
+                      <Link href={`/properties/${p.id}`} className={styles.adminRecentTitle}>
                         {p.title}
                       </Link>
-                      <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
+                      <p className={styles.adminRecentMeta}>
                         {[p.city || p.state].filter(Boolean).join(', ') || 'Nigeria'}
                       </p>
                     </td>
@@ -148,7 +148,7 @@ export default async function AdminDashboardPage() {
                       {new Date(p.created_at).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
                     <td className={styles.tableTdRight}>
-                      <div className="inline-flex items-center gap-3">
+                      <div className={styles.adminInlineActions}>
                         <Link href={`/properties/${p.id}`} className={styles.marketLink}>View</Link>
                         <Link href={`/dashboard/properties/${p.id}/edit`} className={styles.marketLink}>Edit</Link>
                       </div>

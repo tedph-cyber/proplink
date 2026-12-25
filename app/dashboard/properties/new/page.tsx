@@ -123,7 +123,7 @@ export default function NewPropertyPage() {
       <div className={styles.stepProgress}>
         <div className={styles.stepTrack} style={{ maxWidth: '280px' }}>
           {[{ n: 1, label: 'Details' }, { n: 2, label: 'Media' }].map(({ n, label }, i) => (
-            <div key={n} className="flex items-center flex-1">
+            <div key={n} className={styles.stepRow}>
               <div className={styles.stepItem}>
                 <button
                   type="button"
@@ -144,9 +144,9 @@ export default function NewPropertyPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div className={styles.formLayout}>
         {/* Form */}
-        <div className="lg:col-span-9">
+        <div className={styles.formMain}>
           {step === 1 ? (
             <>
               <div className={styles.formSection}>
@@ -181,7 +181,7 @@ export default function NewPropertyPage() {
                 {/* Listing Type */}
                 <div>
                   <label className={styles.formLabel}>Listing Type</label>
-                    <div className="flex bg-[var(--color-surface-2)] p-1 rounded-[6px]">
+                    <div className={styles.toggleGroup}>
                       {['sale', 'rent'].map(t => (
                         <button key={t} type="button" onClick={() => setFormData({ ...formData, listing_type: t })}
                           className={formData.listing_type === t ? styles.toggleBtnActive : styles.toggleBtnDefault}>
@@ -249,19 +249,19 @@ export default function NewPropertyPage() {
 
                 {/* Type-specific fields */}
                 {formData.property_type === 'house' ? (
-                  <div className="space-y-5">
+                  <div className={styles.formStack}>
                     <div>
                       <label className={styles.formLabel}>House Type(s)</label>
                       <div className={styles.chipGrid}>
                         {HOUSE_TYPES.map(t => (
                           <label key={t.value} className={formData.house_types.includes(t.value) ? styles.chipLabelActive : styles.chipLabel}>
                             <input type="checkbox" className={styles.chipHidden} checked={formData.house_types.includes(t.value)} onChange={e => setFormData({ ...formData, house_types: e.target.checked ? [...formData.house_types, t.value] : formData.house_types.filter(x => x !== t.value) })} />
-                            <span className="text-sm font-medium">{t.label}</span>
+                            <span className={styles.chipLabelText}>{t.label}</span>
                           </label>
                         ))}
                       </div>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div className={styles.formGrid3}>
                       <div>
                         <label className={styles.formLabel}>Bedroom Category</label>
                         <select className={styles.formSelect} value={formData.bedroom_category} onChange={e => setFormData({ ...formData, bedroom_category: e.target.value as BedroomCategory })}>
@@ -325,12 +325,12 @@ export default function NewPropertyPage() {
                 <div>
                   <label className={styles.formLabel}>Photos & Videos <span className={styles.formLabelHint}>max 10 files, 50MB each</span></label>
                   <label className={styles.dropZone}>
-                    <div className="flex flex-col items-center gap-2">
+                    <div className={styles.dropZoneInner}>
                       <svg className={styles.dropZoneIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                       <span className={styles.dropZoneText}>Click to upload or drag & drop</span>
                       <span className={styles.dropZoneSub}>JPG, PNG, MP4 up to 50MB</span>
                     </div>
-                    <input type="file" multiple accept="image/*,video/*" onChange={handleFileChange} className="hidden" />
+                    <input type="file" multiple accept="image/*,video/*" onChange={handleFileChange} className={styles.hiddenInput} />
                   </label>
                 </div>
 
@@ -345,7 +345,7 @@ export default function NewPropertyPage() {
                           <video src={preview} className={styles.previewMedia} />
                         )}
                         <button type="button" onClick={() => { setMediaFiles(p => p.filter((_, idx) => idx !== i)); setMediaPreviews(p => p.filter((_, idx) => idx !== i)) }}
-                          className={styles.previewRemove + ' bg-[var(--color-destructive)] text-white hover:scale-110'}>
+                          className={styles.previewRemove}>
                           ✕
                         </button>
                       </div>
@@ -388,7 +388,7 @@ export default function NewPropertyPage() {
 
             <div className={styles.helpCard}>
               <div className={styles.helpIconWrap}>
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                <svg className={styles.helpIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
               </div>
               <div>
                 <p className={styles.helpTitle}>Need assistance?</p>
