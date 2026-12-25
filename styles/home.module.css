@@ -219,6 +219,11 @@
   color: var(--color-text-muted);
 }
 
+.heroTrust strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
 /* ── Featured grid ──────────────────────────────────── */
 .featuredGrid {
   display: grid;

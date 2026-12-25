@@ -12,6 +12,7 @@ import { PropertyGallery } from '@/components/properties/property-gallery'
 import { PropertyCard } from '@/components/properties/property-card'
 import { MapWrapper } from '@/components/properties/map-wrapper'
 import { ShareButton } from '@/components/properties/share-button'
+import { ViewingRequest } from '@/components/properties/viewing-request'
 import styles from '@/styles/property-detail.module.css'
 
 interface PropertyPageProps {
@@ -68,9 +69,20 @@ interface ContactCardProps {
   ownerName: string
   ownerMeta: string
   whatsappLink: string | null
+  propertyId: string
+  propertyTitle: string
+  sellerPhone: string
 }
 
-function ContactCard({ seller, ownerName, ownerMeta, whatsappLink }: ContactCardProps) {
+function ContactCard({
+  seller,
+  ownerName,
+  ownerMeta,
+  whatsappLink,
+  propertyId,
+  propertyTitle,
+  sellerPhone,
+}: ContactCardProps) {
   return (
     <div className={styles.contactCard}>
       <div className={styles.contactOwner}>
@@ -94,15 +106,22 @@ function ContactCard({ seller, ownerName, ownerMeta, whatsappLink }: ContactCard
       </div>
 
       {whatsappLink ? (
-        <a
-          href={whatsappLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.contactWa}
-        >
-          <MessageCircle size={19} aria-hidden="true" />
-          Contact Seller
-        </a>
+        <>
+          <a
+            href={whatsappLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.contactWa}
+          >
+            <MessageCircle size={19} aria-hidden="true" />
+            Contact Seller
+          </a>
+          <ViewingRequest
+            propertyId={propertyId}
+            propertyTitle={propertyTitle}
+            sellerPhone={sellerPhone}
+          />
+        </>
       ) : (
         <span className={styles.contactUnavailable}>
           <MessageCircle size={19} aria-hidden="true" />
@@ -240,6 +259,9 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                 ownerName={ownerName}
                 ownerMeta={ownerMeta}
                 whatsappLink={whatsappLink}
+                propertyId={property.id}
+                propertyTitle={property.title}
+                sellerPhone={whatsappNumber}
               />
             </div>
 
@@ -295,6 +317,9 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
               ownerName={ownerName}
               ownerMeta={ownerMeta}
               whatsappLink={whatsappLink}
+              propertyId={property.id}
+              propertyTitle={property.title}
+              sellerPhone={whatsappNumber}
             />
           </aside>
         </div>

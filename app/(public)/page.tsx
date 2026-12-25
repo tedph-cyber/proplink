@@ -99,6 +99,7 @@ export default function Home() {
   const router = useRouter()
   const [properties, setProperties] = useState<(Property & { property_media?: PropertyMedia[] })[]>([])
   const [posts, setPosts] = useState<BlogPost[]>([])
+  const [liveStats, setLiveStats] = useState<{ count: number; states: number } | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -106,7 +107,7 @@ export default function Home() {
 
     const fetchData = async () => {
       try {
-        const [propRes, blogRes] = await Promise.all([
+        const [propRes, blogRes, activeRes] = await Promise.all([
           supabase
             .from('properties')
             .select('*, property_media(*), seller:profiles(whatsapp_number, company_name, username)')
@@ -121,9 +122,22 @@ export default function Home() {
             .eq('is_deleted', false)
             .limit(3)
             .order('published_at', { ascending: false }),
+          supabase
+            .from('properties')
+            .select('state')
+            .eq('status', 'active')
+            .eq('is_deleted', false),
         ])
         if (propRes.data) setProperties(propRes.data as (Property & { property_media?: PropertyMedia[] })[])
         if (blogRes.data) setPosts(blogRes.data)
+        if (activeRes.data && activeRes.data.length > 0) {
+          const states = new Set(
+            activeRes.data
+              .map((row: { state?: string | null }) => row.state?.trim())
+              .filter(Boolean)
+          )
+          setLiveStats({ count: activeRes.data.length, states: states.size })
+        }
       } catch (e) {
         console.error('Home fetch error:', e)
       } finally {
@@ -149,6 +163,15 @@ export default function Home() {
             </p>
             <SearchBar />
             <p className={styles.heroTrust}>
+              {liveStats && (
+                <>
+                  <strong>
+                    {liveStats.count} active {liveStats.count === 1 ? 'listing' : 'listings'} across{' '}
+                    {liveStats.states} {liveStats.states === 1 ? 'state' : 'states'}
+                  </strong>
+                  <span aria-hidden="true"> &middot; </span>
+                </>
+              )}
               Browse freely &middot; Contact owners directly on WhatsApp &middot; No agents
             </p>
           </div>

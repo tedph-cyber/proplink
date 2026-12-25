@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { Property, PropertyMedia } from '@/lib/types'
 import { formatPriceRange } from '@/lib/utils'
 import { DeletePropertyButton } from '@/components/properties/delete-property-button'
+import { EnquiryTemplates } from '@/components/properties/enquiry-templates'
 import styles from '@/styles/admin.module.css'
 
 export default async function MyPropertiesPage() {
@@ -45,6 +46,8 @@ export default async function MyPropertiesPage() {
           Add Property
         </Link>
       </div>
+
+      <EnquiryTemplates />
 
       {!typedProperties || typedProperties.length === 0 ? (
         <div className="rounded-lg border-2 border-dashed border-[var(--color-border)] bg-[var(--color-surface-2)] p-12 text-center">
