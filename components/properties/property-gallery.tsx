@@ -38,7 +38,7 @@ function MediaContent({
       alt={title}
       fill
       sizes={sizes}
-      priority={priority}
+      loading={priority ? 'eager' : 'lazy'}
       className={styles.media}
     />
   )
