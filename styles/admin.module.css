@@ -1023,6 +1023,65 @@
   box-shadow: 0 0 0 3px var(--color-accent-muted);
 }
 
+/* ─── Admin filter bar ────────────────────────── */
+.adminFilterBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.adminTabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.adminSearchForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adminSearchInput {
+  height: 40px;
+  min-width: 220px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.adminSearchInput:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-muted);
+}
+
+.adminSearchBtn {
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.adminSearchBtn:hover {
+  opacity: 0.9;
+}
+
 /* ─── Table ────────────────────────────────────── */
 .tableWrap {
   overflow-x: auto;

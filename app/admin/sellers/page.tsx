@@ -5,7 +5,19 @@ import { createClient } from '@/lib/supabase/server'
 import { Profile } from '@/lib/types'
 import styles from '@/styles/admin.module.css'
 
-export default async function AdminSellersPage() {
+type SellersSearchParams = {
+  type?: string
+  q?: string
+}
+
+export default async function AdminSellersPage(props: { searchParams?: Promise<SellersSearchParams> }) {
+  const searchParams = (await props.searchParams) ?? {}
+  const activeType =
+    searchParams.type === 'agent' || searchParams.type === 'individual' || searchParams.type === 'developer'
+      ? searchParams.type
+      : 'all'
+  const query = (searchParams.q ?? '').trim().slice(0, 80)
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
@@ -17,19 +29,38 @@ export default async function AdminSellersPage() {
     { count: totalSellers },
     { count: agentCount },
     { count: individualCount },
-    { data: sellers },
   ] = await Promise.all([
     supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'seller').eq('is_deleted', false),
     supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'seller').eq('seller_type', 'agent').eq('is_deleted', false),
     supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'seller').eq('seller_type', 'individual').eq('is_deleted', false),
-    supabase.from('profiles').select(`*, properties:properties(count)`).eq('role', 'seller').eq('is_deleted', false).order('created_at', { ascending: false }),
   ])
+
+  let sellersQuery = supabase
+    .from('profiles')
+    .select(`*, properties:properties(count)`)
+    .eq('role', 'seller')
+    .eq('is_deleted', false)
+
+  if (activeType !== 'all') {
+    sellersQuery = sellersQuery.eq('seller_type', activeType)
+  }
+
+  const safeQuery = query.replace(/[%_,()"]/g, ' ').replace(/\s+/g, ' ').trim()
+  if (safeQuery) {
+    const pattern = `%${safeQuery}%`
+    sellersQuery = sellersQuery.or(
+      `username.ilike.${pattern},company_name.ilike.${pattern},whatsapp_number.ilike.${pattern}`
+    )
+  }
+
+  const { data: sellers } = await sellersQuery.order('created_at', { ascending: false })
 
   const typedSellers = sellers as (Profile & { properties: { count: number }[] })[] | null
 
-  const statData = [
-    { label: 'Total Sellers', value: totalSellers ?? 0, icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
-    { label: 'Individuals', value: individualCount ?? 0, icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' },
+  const tabs = [
+    { value: 'all', label: `All (${totalSellers ?? 0})` },
+    { value: 'agent', label: `Agents (${agentCount ?? 0})` },
+    { value: 'individual', label: `Individuals (${individualCount ?? 0})` },
   ]
 
   return (
@@ -37,47 +68,59 @@ export default async function AdminSellersPage() {
       {/* Header */}
       <div className={styles.pageHeaderRow}>
         <div>
-          <h1 className={styles.pageTitleLg}>
-            User{' '}
-            <span className="text-[var(--color-accent)]">Management</span>
-          </h1>
-          <p className={styles.pageSubtitle}>View and manage all registered sellers on the platform.</p>
+          <h1 className={styles.pageTitleLg}>Users</h1>
+          <p className={styles.pageSubtitle}>
+            Manage registered agents, property owners, and seller accounts.
+          </p>
         </div>
       </div>
 
-      {/* Stats */}
-      <section className={styles.statsRow}>
-        {statData.map(({ label, value, icon }) => (
-          <div key={label} className={styles.statCardSurface}>
-            <div>
-              <div className={styles.statIconAccent}>
-                <svg className={styles.statIconSm} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={icon} />
-                </svg>
-              </div>
-              <p className={styles.statLabelMuted}>{label}</p>
-            </div>
-            <p className={styles.statValueDefault}>{value}</p>
-          </div>
-        ))}
-        <div className={styles.statCardAccent}>
-          <div>
-            <div className={styles.statIconWhite}>
-              <svg className={styles.statIconSm} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <p className={styles.statLabelWhite}>Agents</p>
-          </div>
-          <p className={styles.statValueWhite}>{agentCount ?? 0}</p>
+      {/* Filter bar */}
+      <div className={styles.adminFilterBar}>
+        <div className={styles.adminTabs}>
+          {tabs.map((tab) => {
+            const isActive = activeType === tab.value
+            const params = new URLSearchParams()
+            if (tab.value !== 'all') params.set('type', tab.value)
+            if (query) params.set('q', query)
+            const href = `/admin/sellers${params.toString() ? `?${params.toString()}` : ''}`
+            return (
+              <Link
+                key={tab.value}
+                href={href}
+                className={isActive ? styles.filterChipActive : styles.filterChip}
+              >
+                {tab.label}
+              </Link>
+            )
+          })}
         </div>
-      </section>
+
+        <form method="get" action="/admin/sellers" className={styles.adminSearchForm}>
+          {activeType !== 'all' && <input type="hidden" name="type" value={activeType} />}
+          <input
+            type="search"
+            name="q"
+            defaultValue={query}
+            placeholder="Search name, @handle, or phone"
+            aria-label="Search sellers"
+            className={styles.adminSearchInput}
+          />
+          <button type="submit" className={styles.adminSearchBtn}>Search</button>
+        </form>
+      </div>
 
       {/* Table */}
       {!typedSellers || typedSellers.length === 0 ? (
         <div className={styles.emptyState}>
-          <p className={styles.emptyStateTitle}>No sellers registered yet</p>
-          <p className={styles.emptyStateText}>Sellers will appear here after they create an account.</p>
+          <p className={styles.emptyStateTitle}>
+            {query ? 'No sellers match your search' : 'No sellers registered yet'}
+          </p>
+          <p className={styles.emptyStateText}>
+            {query
+              ? 'Try a different name, handle or phone number.'
+              : 'Sellers will appear here after they create an account.'}
+          </p>
         </div>
       ) : (
         <div className={styles.tableWrapBorder}>
@@ -87,7 +130,7 @@ export default async function AdminSellersPage() {
                 <th className={styles.tableThWide}>Seller</th>
                 <th className={styles.tableTh}>Type</th>
                 <th className={styles.tableTh}>WhatsApp</th>
-                <th className={styles.tableTh}>Properties</th>
+                <th className={styles.tableTh}>Listings</th>
                 <th className={styles.tableTh}>Joined</th>
                 <th className={styles.tableThRightWide}>Actions</th>
               </tr>
@@ -95,6 +138,7 @@ export default async function AdminSellersPage() {
             <tbody className="divide-y divide-[var(--color-surface-2)]">
               {typedSellers.map((seller) => {
                 const propertyCount = seller.properties?.[0]?.count || 0
+                const displayName = seller.company_name || seller.username || 'Individual seller'
 
                 return (
                   <tr key={seller.id} className={styles.tableRow}>
@@ -105,13 +149,15 @@ export default async function AdminSellersPage() {
                             <Image src={seller.avatar_url} alt="" width={40} height={40} className="object-cover" />
                           ) : (
                             <span className={styles.userAvatarLetter}>
-                              {(seller.company_name || seller.username || 'S').charAt(0).toUpperCase()}
+                              {displayName.charAt(0).toUpperCase()}
                             </span>
                           )}
                         </div>
                         <div>
-                          <p className={styles.userName}>{seller.username || seller.company_name || 'Individual Seller'}</p>
-                          <p className={styles.userId}>{seller.id.slice(0, 8)}…</p>
+                          <p className={styles.userName}>{displayName}</p>
+                          <p className={styles.userId}>
+                            {seller.username ? `@${seller.username}` : `ID ${seller.id.slice(0, 8)}…`}
+                          </p>
                         </div>
                       </div>
                     </td>
@@ -148,7 +194,8 @@ export default async function AdminSellersPage() {
           </table>
           <div className={styles.tableFooter}>
             <p className={styles.tableFooterText}>
-              Showing <span className={styles.tableFooterCount}>{typedSellers.length}</span> sellers
+              Showing <span className={styles.tableFooterCount}>{typedSellers.length}</span>{' '}
+              {typedSellers.length === 1 ? 'seller' : 'sellers'}
             </p>
           </div>
         </div>

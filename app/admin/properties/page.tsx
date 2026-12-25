@@ -37,8 +37,8 @@ export default async function AdminPropertiesPage() {
   })[] | null
 
   const statData = [
-    { label: 'Total Listings', value: totalCount ?? 0, icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
-    { label: 'Active Now', value: activeCount ?? 0, icon: 'M13 10V3L4 14h7v7l9-11h-7z' },
+    { label: 'All Listings', value: totalCount ?? 0, icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+    { label: 'Active', value: activeCount ?? 0, icon: 'M13 10V3L4 14h7v7l9-11h-7z' },
     { label: 'Pending Review', value: pendingCount ?? 0, icon: 'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
   ]
 
@@ -47,40 +47,45 @@ export default async function AdminPropertiesPage() {
       {/* Header */}
       <div className={styles.pageHeaderRow}>
         <div>
-          <h1 className={styles.pageTitleLg}>
-            Inventory{' '}
-            <span className="text-[var(--color-accent)]">Overview</span>
-          </h1>
-          <p className={styles.pageSubtitle}>Review, edit and manage all property listings.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)] mb-2">
+            Portfolio moderation
+          </p>
+          <h1 className={styles.pageTitleLg}>Property Inventory</h1>
+          <p className={styles.pageSubtitle}>
+            Manage and review all StrongTower Holdings listings.
+          </p>
         </div>
       </div>
 
       {/* Stats Row */}
       <section className={styles.statsRow}>
-        {statData.map(({ label, value, icon }) => (
-          <div key={label} className={styles.statCardSurface}>
-            <div>
-              <div className={styles.statIconAccent}>
-                <svg className={styles.statIconSm} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={icon} />
-                </svg>
+        {statData.map(({ label, value, icon }, index) => (
+          index === 1 ? (
+            <div key={label} className={styles.statCardAccent}>
+              <div>
+                <div className={styles.statIconWhite}>
+                  <svg className={styles.statIconSm} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={icon} />
+                  </svg>
+                </div>
+                <p className={styles.statLabelWhite}>{label}</p>
               </div>
-              <p className={styles.statLabelMuted}>{label}</p>
+              <p className={styles.statValueWhite}>{value}</p>
             </div>
-            <p className={styles.statValueDefault}>{value}</p>
-          </div>
+          ) : (
+            <div key={label} className={styles.statCardSurface}>
+              <div>
+                <div className={styles.statIconAccent}>
+                  <svg className={styles.statIconSm} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={icon} />
+                  </svg>
+                </div>
+                <p className={styles.statLabelMuted}>{label}</p>
+              </div>
+              <p className={styles.statValueDefault}>{value}</p>
+            </div>
+          )
         ))}
-        <div className={styles.statCardAccent}>
-          <div>
-            <div className={styles.statIconWhite}>
-              <svg className={styles.statIconSm} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={statData[1].icon} />
-              </svg>
-            </div>
-            <p className={styles.statLabelWhite}>{statData[1].label}</p>
-          </div>
-          <p className={styles.statValueWhite}>{statData[1].value}</p>
-        </div>
       </section>
 
       {/* Content */}
@@ -137,8 +142,10 @@ export default async function AdminPropertiesPage() {
                     </p>
                     {seller && (
                       <p className={styles.propertySeller}>
-                        by <span className={styles.propertySellerName}>{seller.company_name || 'Individual Seller'}</span>
-                        {' · '}{seller.seller_type}
+                        by <span className={styles.propertySellerName}>
+                          {seller.company_name || seller.username || 'Individual seller'}
+                        </span>
+                        {seller.seller_type ? ` · ${seller.seller_type}` : ''}
                       </p>
                     )}
                   </div>
@@ -163,6 +170,9 @@ export default async function AdminPropertiesPage() {
               </div>
             )
           })}
+          <p className="text-sm text-[var(--color-text-muted)] pt-2">
+            Showing {typedProperties.length} {typedProperties.length === 1 ? 'listing' : 'listings'}. Deleted listings are kept as soft-deleted records.
+          </p>
         </div>
       )}
     </div>
