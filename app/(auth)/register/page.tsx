@@ -95,12 +95,12 @@ export default function RegisterPage() {
       <motion.div
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-[420px] mx-auto"
+        className={styles.authCardWrapWide}
       >
         <div className={styles.card}>
           <div className={styles.successCard}>
             <div className={styles.successIconMail}>
-              <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className={styles.successMailIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
             </div>
@@ -125,13 +125,13 @@ export default function RegisterPage() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
-      className="w-full max-w-xl mx-auto"
+      className={styles.authCardWrapWide}
     >
       <div className={styles.card}>
-        <div className="pointer-events-none absolute -top-12 -right-12 h-48 w-48 rounded-xl bg-[var(--color-accent-muted)] blur-3xl" />
+        <div className={styles.cardGlow} aria-hidden="true" />
 
-        <div className="relative">
-          <div className="mb-8">
+        <div className={styles.cardInner}>
+          <div className={styles.registerHead}>
             <h1 className={styles.heading}>Create Account</h1>
             <p className={styles.subtitle}>Join the premium network of Nigeria&apos;s finest digital estates.</p>
           </div>
@@ -179,7 +179,7 @@ export default function RegisterPage() {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="overflow-hidden"
+                  className={styles.collapse}
                 >
                   <div className={styles.field}>
                     <label className={styles.label}>
@@ -198,7 +198,7 @@ export default function RegisterPage() {
             </AnimatePresence>
 
             {/* Email + WhatsApp + Username */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className={styles.formGrid}>
               <div className={styles.field}>
                 <label className={styles.label}>Email Address</label>
                 <input
@@ -220,14 +220,14 @@ export default function RegisterPage() {
                   className={styles.input}
                   required
                 />
-                <span className="mt-1 block text-[10px] text-[var(--color-text-hint)] italic">Include country code (e.g. +234)</span>
+                <span className={styles.fieldHint}>Include country code (e.g. +234)</span>
               </div>
             </div>
 
             {/* Username */}
             <div className={styles.field}>
               <label className={styles.label}>
-                Username <span className="text-[var(--color-text-hint)] font-normal">(optional)</span>
+                Username <span className={styles.labelOptional}>(optional)</span>
               </label>
               <input
                 type="text"
@@ -255,11 +255,11 @@ export default function RegisterPage() {
                   onClick={() => setShowPassword(!showPassword)}
                   className={styles.inputToggle}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
               {password.length > 0 && password.length < 6 && (
-                <p className="mt-1 text-xs text-[var(--color-destructive)]">Password must be at least 6 characters</p>
+                <p className={styles.fieldError}>Password must be at least 6 characters</p>
               )}
             </div>
 

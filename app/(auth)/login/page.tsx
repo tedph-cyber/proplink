@@ -60,7 +60,7 @@ function LoginPageContent() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="w-full max-w-[400px] mx-auto"
+      className={styles.authCardWrap}
     >
       <div className={styles.card}>
         <div className={styles.brand}>
@@ -124,7 +124,7 @@ function LoginPageContent() {
                 className={styles.inputToggle}
                 tabIndex={-1}
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
               </button>
             </div>
           </div>
@@ -149,7 +149,7 @@ function LoginPageContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="w-full max-w-[400px] mx-auto p-8 flex justify-center text-[var(--color-text-muted)] text-sm">Loading...</div>}>
+    <Suspense fallback={<div className={styles.authFallback}>Loading...</div>}>
       <LoginPageContent />
     </Suspense>
   );
