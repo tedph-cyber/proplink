@@ -24,29 +24,31 @@ export async function Header() {
 
   return (
     <HeaderShell>
-      <div className="container-base flex items-center justify-between w-full">
-        {/* Logo */}
-        <Link href="/" className={styles.logoLink}>
-          <div className={styles.logoName}>
-            <span className={styles.logoStrong}>Strong</span>
-            <span className={styles.logoTower}>Tower</span>
-          </div>
-          <span className={styles.logoHoldings}>Holdings</span>
-        </Link>
+      <div className={`container-base ${styles.inner}`}>
+        <div className={styles.left}>
+          <MobileNav user={user} isAdmin={isAdmin} />
 
-        {/* Desktop Navigation */}
-        <nav className={styles.nav}>
+          <Link href="/" className={styles.logoLink} aria-label="StrongTower Holdings home">
+            <div className={styles.logoName}>
+              <span className={styles.logoStrong}>Strong</span>
+              <span className={styles.logoTower}>Tower</span>
+            </div>
+            <span className={styles.logoHoldings}>Holdings</span>
+          </Link>
+        </div>
+
+        <nav className={styles.nav} aria-label="Primary">
           <Link href="/properties" className={styles.navLink}>
             Properties
           </Link>
-          <Link href="/how-it-works" className={styles.navLink}>
-            How it works
-          </Link>
-          <Link href="/why-us" className={styles.navLink}>
-            Why us
+          <Link href="/#states" className={styles.navLink}>
+            States
           </Link>
           <Link href="/blog" className={styles.navLink}>
             Journal
+          </Link>
+          <Link href="/about" className={styles.navLink}>
+            About
           </Link>
           {isAdmin && (
             <Link href="/admin" className={styles.navLinkAccent}>
@@ -55,11 +57,12 @@ export async function Header() {
           )}
         </nav>
 
-        {/* Right side actions */}
         <div className={styles.navActions}>
           <ThemeToggle />
           {user ? (
-            <UserMenu user={user} />
+            <div className={styles.desktopAccount}>
+              <UserMenu user={user} />
+            </div>
           ) : (
             <>
               <Link href="/login" className={styles.loginLink}>
@@ -67,11 +70,10 @@ export async function Header() {
                 Log in
               </Link>
               <Link href="/register" className={styles.ctaButton}>
-                List a property
+                List Property
               </Link>
             </>
           )}
-          <MobileNav user={user} isAdmin={isAdmin} />
         </div>
       </div>
     </HeaderShell>

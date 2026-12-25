@@ -154,12 +154,11 @@ export default async function BlogListingPage(props: { searchParams: Promise<{ c
             <p className={styles.newsletterEyebrow}>Stay informed</p>
             <h3 className={styles.newsletterTitle}>The market report, once a month.</h3>
             <p className={styles.newsletterText}>
-              Join 5,000+ buyers, sellers and investors getting our monthly read on the Nigerian property market — plus the legal breakdowns we wish we&apos;d had earlier.
+              A monthly read on the Nigerian property market is on the way. When the market report launches, subscribers will receive it by email.
             </p>
-            <form className={styles.newsletterForm}>
-              <input className={styles.newsletterInput} type="email" placeholder="Your email address" />
-              <button className={styles.newsletterBtn} type="submit">Subscribe</button>
-            </form>
+            <Link href="/properties" className={styles.newsletterBtn}>
+              Browse properties
+            </Link>
           </div>
         </section>
       </div>

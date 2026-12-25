@@ -104,7 +104,7 @@ export default function ContactPage() {
         <div className={styles.ctaBg}><div className={styles.ctaBgPattern} /></div>
         <div className={styles.ctaInner}>
           <h2 className={styles.ctaTitle}>Ready to Find Your Property?</h2>
-          <p className={styles.ctaDesc}>Browse thousands of listings across Nigeria and connect with sellers directly.</p>
+          <p className={styles.ctaDesc}>Browse property listings across Nigeria and connect with sellers directly.</p>
           <div className={styles.ctaActions}>
             <Link href="/properties" className={styles.ctaPrimary}>
               Browse Properties

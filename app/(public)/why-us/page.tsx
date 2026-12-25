@@ -4,14 +4,14 @@ import styles from '@/styles/content.module.css'
 
 export const metadata: Metadata = {
   title: 'Why Us',
-  description: 'Why StrongTower Holdings is Nigeria\'s most trusted direct property marketplace. No agents, no commissions, no middlemen.',
+  description: 'Why StrongTower Holdings is a direct property marketplace for Nigeria. No agents, no commissions, no middlemen.',
 }
 
 const REASONS = [
   {
     icon: <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>,
-    title: 'Verified, Trusted Listings',
-    body: 'Every property is checked. We verify the seller, confirm photos match the actual property, and ensure pricing is transparent. No fake listings, no wasted trips.',
+    title: 'Listed Directly by Owners',
+    body: 'Listings are posted by the owners and sellers themselves. We do not inspect properties or guarantee the accuracy of any listing, so always verify details and documents before paying.',
   },
   {
     icon: <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>,
@@ -30,8 +30,8 @@ const REASONS = [
   },
   {
     icon: <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>,
-    title: 'Buyer & Seller Insights',
-    body: 'Real market data, price trends, and neighbourhood guides help you make informed decisions. Know the market before you make an offer or list your property.',
+    title: 'Guides in the Journal',
+    body: 'Practical guides on buying, selling and renting property in Nigeria live in our Journal, so you can ask better questions before you make an offer or list your property.',
   },
   {
     icon: <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
@@ -48,7 +48,7 @@ export default function WhyUsPage() {
         <div className={styles.heroInner}>
           <span className={styles.heroBadge}>Why Us</span>
           <h1 className={styles.heroTitle}>
-            Built for <span className={styles.heroTitleEm}>Nigeria</span>, Rooted in Trust
+            Built for <span className={styles.heroTitleEm}>Nigeria</span>, Built on Direct Contact
           </h1>
           <p className={styles.heroDesc}>
             StrongTower Holdings is reimagining how Nigerians buy and sell property. We cut out the middlemen,
@@ -69,7 +69,7 @@ export default function WhyUsPage() {
           <div className={styles.sectionHeader}>
             <span className={styles.sectionLabel}>The StrongTower Difference</span>
             <h2 className={styles.sectionTitle}>Why Choose Us</h2>
-            <p className={styles.sectionSubtitle}>Six reasons Nigerians trust StrongTower Holdings for real estate.</p>
+            <p className={styles.sectionSubtitle}>Six reasons to use StrongTower Holdings for property in Nigeria.</p>
           </div>
           <div className={styles.grid3}>
             {REASONS.map(r => (

@@ -18,6 +18,22 @@
   }
 }
 
+/* ─── Inner layout ─────────────────────── */
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  position: relative;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 /* ─── Logo ──────────────────────────────── */
 .logoLink {
   display: flex;
@@ -64,6 +80,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-left: 20px;
 }
 
 .navLink {
@@ -91,6 +108,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-left: auto;
+}
+
+.desktopAccount {
+  display: block;
 }
 
 .loginLink {
@@ -147,12 +169,13 @@
 /* ─── Mobile slide-in menu ─────────────── */
 .mobileMenu {
   position: fixed;
-  inset: 0 0 0 auto;
-  width: min(86vw, 380px);
+  inset: 0 auto 0 0;
+  width: min(86vw, 340px);
   z-index: 80;
   background: var(--color-surface);
-  transform: translateX(105%);
-  transition: transform 0.5s cubic-bezier(.22,1,.36,1);
+  border-right: 1px solid var(--color-border);
+  transform: translateX(-105%);
+  transition: transform 0.4s cubic-bezier(.22,1,.36,1);
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-modal);
@@ -163,25 +186,11 @@
   content: "";
   position: absolute;
   top: -120px;
-  right: -120px;
-  width: 360px;
-  height: 360px;
-  background: radial-gradient(circle, rgba(196,98,45,0.22), transparent 70%);
+  left: -120px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(196,98,45,0.16), transparent 70%);
   pointer-events: none;
-}
-
-.mobileMenu::after {
-  content: "ST";
-  position: absolute;
-  left: -8px;
-  bottom: -40px;
-  font-family: var(--font-display);
-  font-size: 240px;
-  line-height: 1;
-  font-weight: 600;
-  color: rgba(245,240,232,0.02);
-  pointer-events: none;
-  user-select: none;
 }
 
 .mobileMenuOpen {
@@ -200,41 +209,70 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 24px;
+  padding: 14px 16px 14px 20px;
   border-bottom: 1px solid var(--color-border);
   flex-shrink: 0;
+}
+
+.mobileMenuBrand {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
 }
 
 .mobileLinks {
   display: flex;
   flex-direction: column;
-  padding: 8px 0 0;
+  gap: 2px;
+  padding: 12px 12px 8px;
   flex: 1;
+  overflow-y: auto;
   justify-content: flex-start;
 }
 
 .mobileNavItem {
   display: flex;
   align-items: center;
+  gap: 12px;
   text-align: left;
-  font-family: var(--font-display);
-  font-size: 1.7rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  color: var(--color-text);
-  padding: 12px 24px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-text-muted);
+  padding: 12px 14px;
+  border-radius: 10px;
   text-decoration: none;
-  transition: color 0.25s, padding-left 0.3s cubic-bezier(.22,1,.36,1);
-  animation: mobileLinkIn 0.5s cubic-bezier(.22,1,.36,1) both;
+  min-height: 44px;
+  transition: background 0.2s, color 0.2s;
+  animation: mobileLinkIn 0.4s cubic-bezier(.22,1,.36,1) both;
+}
+
+.mobileNavItem svg {
+  flex-shrink: 0;
+  color: var(--color-text-hint);
+  transition: color 0.2s;
 }
 
 .mobileNavItem:hover {
-  color: var(--color-accent);
-  padding-left: 30px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
 }
 
-.mobileNavItemActive {
+.mobileNavItem:hover svg {
+  color: var(--color-text-muted);
+}
+
+.mobileNavItemActive,
+.mobileNavItemActive:hover {
+  background: var(--color-surface-2);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.mobileNavItemActive svg {
   color: var(--color-accent);
 }
 
@@ -343,12 +381,34 @@
 @media (max-width: 860px) {
   .nav,
   .loginLink,
-  .ctaButton {
+  .ctaButton,
+  .desktopAccount {
     display: none;
   }
 
   .mobileHamburger {
     display: flex;
+  }
+
+  .logoLink {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    align-items: center;
+  }
+
+  .logoName {
+    justify-content: center;
+  }
+
+  .logoStrong,
+  .logoTower {
+    font-size: 1.2rem;
+  }
+
+  .logoHoldings {
+    font-size: 0.5rem;
   }
 }
 
