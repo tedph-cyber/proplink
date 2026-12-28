@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { Instagram, Twitter, Linkedin } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import styles from '@/styles/footer.module.css'
 
@@ -12,97 +11,76 @@ export async function Footer() {
   return (
     <footer className={styles.footer}>
       <div className="container-base">
-        <div className={styles.footerTop}>
-          {/* Brand column */}
-          <div>
-            <div className={styles.footerLogo}>
+        <div className={styles.footerGrid}>
+          <div className={styles.footerBrand}>
+            <Link href="/" className={styles.footerLogo} aria-label="StrongTower Holdings home">
               <div className={styles.footerLogoName}>
                 <span className={styles.footerLogoStrong}>Strong</span>
                 <span className={styles.footerLogoTower}>Tower</span>
               </div>
               <span className={styles.footerLogoHoldings}>Holdings</span>
-            </div>
+            </Link>
             <p className={styles.footerBlurb}>
-              Nigeria&rsquo;s most trusted marketplace for buying and selling property. No agents, no middlemen, no noise.
+              A Nigerian real-estate marketplace connecting buyers directly with property owners.
             </p>
-            <div className={styles.footerSocial}>
-              <a href="#" className={styles.footerSoc} aria-label="Instagram">
-                <Instagram className="w-4 h-4" />
-              </a>
-              <a href="#" className={styles.footerSoc} aria-label="Twitter">
-                <Twitter className="w-4 h-4" />
-              </a>
-              <a href="#" className={styles.footerSoc} aria-label="LinkedIn">
-                <Linkedin className="w-4 h-4" />
-              </a>
-            </div>
+            <p className={styles.footerCopyright}>
+              &copy; {currentYear} StrongTower Holdings. All rights reserved.
+            </p>
           </div>
 
-          {/* Link columns */}
-          <div className={styles.footerCols}>
-            <div className={styles.footerCol}>
-              <h4>Explore</h4>
-              <Link href="/properties" className={styles.footerItem}>
-                All Properties
-              </Link>
-              <Link href="/properties?state=Lagos" className={styles.footerItem}>
-                Lagos
-              </Link>
-              <Link href="/properties?state=Abuja" className={styles.footerItem}>
-                Abuja
-              </Link>
-              <Link href="/properties?state=Port%20Harcourt" className={styles.footerItem}>
-                Port Harcourt
-              </Link>
-              <Link href="/properties?type=Land" className={styles.footerItem}>
-                Land &amp; Plots
-              </Link>
-            </div>
-
-            <div className={styles.footerCol}>
-              <h4>Company</h4>
-              <Link href="/about" className={styles.footerItem}>
-                Our Story
-              </Link>
-              <Link href="/how-it-works" className={styles.footerItem}>
-                How It Works
-              </Link>
-              <Link href="/why-us" className={styles.footerItem}>
-                Why Us
-              </Link>
-              <Link href="/blog" className={styles.footerItem}>
-                Journal
-              </Link>
-            </div>
-
-            <div className={styles.footerCol}>
-              <h4>Support</h4>
-              <Link href="/contact" className={styles.footerItem}>
-                Help Centre
-              </Link>
-              <Link href={listPropertyHref} className={styles.footerItem}>
-                List a Property
-              </Link>
-              <Link href="/faq" className={styles.footerItem}>
-                FAQ
-              </Link>
-            </div>
-
-            <div className={styles.footerCol}>
-              <h4>Legal</h4>
-              <Link href="/terms" className={styles.footerItem}>
-                Terms of Service
-              </Link>
-              <Link href="/privacy" className={styles.footerItem}>
-                Privacy Policy
-              </Link>
-            </div>
+          <div className={styles.footerCol}>
+            <h4>Marketplace</h4>
+            <Link href="/properties" className={styles.footerItem}>
+              All properties
+            </Link>
+            <Link href="/properties?type=house" className={styles.footerItem}>
+              Houses
+            </Link>
+            <Link href="/properties?type=land" className={styles.footerItem}>
+              Land &amp; plots
+            </Link>
+            <Link href="/properties?state=Lagos" className={styles.footerItem}>
+              Lagos
+            </Link>
+            <Link href="/properties?state=FCT" className={styles.footerItem}>
+              Abuja (FCT)
+            </Link>
           </div>
-        </div>
 
-        <div className={styles.footerBottom}>
-          <span>&copy; {currentYear} StrongTower Holdings. All rights reserved.</span>
-          <span>Made in Nigeria</span>
+          <div className={styles.footerCol}>
+            <h4>Company</h4>
+            <Link href="/about" className={styles.footerItem}>
+              About
+            </Link>
+            <Link href="/how-it-works" className={styles.footerItem}>
+              How it works
+            </Link>
+            <Link href="/why-us" className={styles.footerItem}>
+              Why us
+            </Link>
+            <Link href="/blog" className={styles.footerItem}>
+              Journal
+            </Link>
+            <Link href="/contact" className={styles.footerItem}>
+              Contact
+            </Link>
+          </div>
+
+          <div className={styles.footerCol}>
+            <h4>Support &amp; legal</h4>
+            <Link href={listPropertyHref} className={styles.footerItem}>
+              List a property
+            </Link>
+            <Link href="/faq" className={styles.footerItem}>
+              FAQ
+            </Link>
+            <Link href="/privacy" className={styles.footerItem}>
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className={styles.footerItem}>
+              Terms of Service
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

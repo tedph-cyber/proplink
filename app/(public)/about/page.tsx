@@ -10,17 +10,17 @@ export const metadata = {
 }
 
 const STATS = [
-  { label: 'Properties Listed', value: '2,000+' },
-  { label: 'Nigerian States', value: '36' },
-  { label: 'Direct Connections', value: 'WhatsApp' },
   { label: 'Listing Fee', value: '₦0' },
+  { label: 'States + FCT', value: '36' },
+  { label: 'Direct Contact', value: 'WhatsApp' },
+  { label: 'Browsing', value: 'Free' },
 ]
 
 const STEPS = [
   {
     step: '01',
     title: 'Browse Freely',
-    body: 'No account needed. Search thousands of property listings across all 36 Nigerian states using powerful filters.',
+    body: 'No account needed. Search property listings across all 36 states and the FCT using filters.',
   },
   {
     step: '02',
@@ -65,7 +65,7 @@ const VALUES = [
       </svg>
     ),
     title: 'Simplicity',
-    body: 'Designed mobile-first for the everyday Nigerian. List a property in under 5 minutes and start receiving inquiries the same day.',
+    body: 'Designed mobile-first for the everyday Nigerian. List a property in minutes from your phone and share it directly with buyers on WhatsApp.',
   },
 ]
 
@@ -87,7 +87,7 @@ export default function AboutPage() {
             </h1>
             <p className={styles.heroDesc}>
               StrongTower Holdings connects buyers and sellers directly — no agents, no commissions, no unnecessary delays.
-              Browse thousands of properties across Nigeria and talk to sellers instantly via WhatsApp.
+              Browse properties across Nigeria and talk to sellers directly via WhatsApp.
             </p>
             <div className={styles.heroActions}>
               <Link href="/properties" className={styles.heroCtaPrimary}>
@@ -196,7 +196,7 @@ export default function AboutPage() {
           <div className={styles.ctaInner}>
             <h2 className={styles.ctaTitle}>Ready to Get Started?</h2>
             <p className={styles.ctaDesc}>
-              Browse thousands of properties across Nigeria or create a free account to list yours today.
+              Browse properties across Nigeria or create a free account to list yours today.
             </p>
             <div className={styles.ctaActions}>
               <Link href="/properties" className={styles.ctaPrimary}>

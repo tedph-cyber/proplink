@@ -18,7 +18,7 @@ export function StoryCard({ post }: StoryCardProps) {
     <Link href={`/blog/${post.slug}`} className={styles.card}>
       <div className={styles.mediaWrap}>
         {post.cover_image_url ? (
-          <img src={post.cover_image_url} alt={post.title} />
+          <img src={post.cover_image_url} alt={post.title}  loading="lazy" decoding="async" />
         ) : (
           <div style={{ width: '100%', height: '100%', background: 'var(--color-surface-2)', position: 'absolute', inset: 0 }} />
         )}

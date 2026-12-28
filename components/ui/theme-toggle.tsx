@@ -23,15 +23,22 @@ export function ThemeToggle({ mobile }: ThemeToggleProps) {
     document.documentElement.setAttribute('data-theme', next)
   }
 
-  const Icon = theme === 'dark' ? Sun : Moon
-
   return (
     <button
+      type="button"
       onClick={toggle}
       className={mobile ? styles.mobileThemeToggle : styles.themeToggle}
       aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+      aria-pressed={theme === 'light'}
     >
-      <Icon className={styles.themeToggleIcon} />
+      <span className={styles.themeIconStack} aria-hidden="true">
+        <Sun
+          className={`${styles.themeIconLayer} ${theme === 'dark' ? styles.themeIconVisible : styles.themeIconHidden}`}
+        />
+        <Moon
+          className={`${styles.themeIconLayer} ${theme === 'light' ? styles.themeIconVisible : styles.themeIconHidden}`}
+        />
+      </span>
       {mobile && <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>}
     </button>
   )

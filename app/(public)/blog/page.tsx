@@ -26,6 +26,7 @@ export default async function BlogListingPage(props: { searchParams: Promise<{ c
     .from('blog_posts')
     .select('*')
     .eq('status', 'published')
+    .eq('is_deleted', false)
     .order('published_at', { ascending: false })
 
   const typedPosts = (posts ?? []) as BlogPost[]
@@ -79,7 +80,7 @@ export default async function BlogListingPage(props: { searchParams: Promise<{ c
           <Link href={`/blog/${lead.slug}`} className={styles.leadStory}>
             <div className={styles.leadMedia}>
               {lead.cover_image_url ? (
-                <img src={lead.cover_image_url} alt={lead.title} style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }} />
+                <img src={lead.cover_image_url} alt={lead.title} style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }}  loading="lazy" decoding="async" />
               ) : (
                 <div style={{ width: '100%', height: '100%', background: 'var(--color-surface-2)', position: 'absolute', inset: 0 }} />
               )}
@@ -109,7 +110,7 @@ export default async function BlogListingPage(props: { searchParams: Promise<{ c
                   <Link key={p.id} href={`/blog/${p.slug}`} className={styles.wideStory}>
                     <div className={styles.wideMedia}>
                       {p.cover_image_url ? (
-                        <img src={p.cover_image_url} alt={p.title} style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }} />
+                        <img src={p.cover_image_url} alt={p.title} style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }}  loading="lazy" decoding="async" />
                       ) : (
                         <div style={{ width: '100%', height: '100%', background: 'var(--color-surface-2)', position: 'absolute', inset: 0 }} />
                       )}
@@ -153,12 +154,11 @@ export default async function BlogListingPage(props: { searchParams: Promise<{ c
             <p className={styles.newsletterEyebrow}>Stay informed</p>
             <h3 className={styles.newsletterTitle}>The market report, once a month.</h3>
             <p className={styles.newsletterText}>
-              Join 5,000+ buyers, sellers and investors getting our monthly read on the Nigerian property market — plus the legal breakdowns we wish we&apos;d had earlier.
+              A monthly read on the Nigerian property market is on the way. When the market report launches, subscribers will receive it by email.
             </p>
-            <form className={styles.newsletterForm}>
-              <input className={styles.newsletterInput} type="email" placeholder="Your email address" />
-              <button className={styles.newsletterBtn} type="submit">Subscribe</button>
-            </form>
+            <Link href="/properties" className={styles.newsletterBtn}>
+              Browse properties
+            </Link>
           </div>
         </section>
       </div>

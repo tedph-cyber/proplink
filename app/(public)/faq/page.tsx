@@ -174,7 +174,7 @@ export default function FaqPage() {
         <div className={styles.ctaBg}><div className={styles.ctaBgPattern} /></div>
         <div className={styles.ctaInner}>
           <h2 className={styles.ctaTitle}>Ready to Get Started?</h2>
-          <p className={styles.ctaDesc}>Browse thousands of properties across Nigeria and connect with sellers directly.</p>
+          <p className={styles.ctaDesc}>Browse properties across Nigeria and connect with sellers directly.</p>
           <div className={styles.ctaActions}>
             <Link href="/properties" className={styles.ctaPrimary}>
               Browse Properties

@@ -18,9 +18,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role')
+    .select('role, is_deleted')
     .eq('id', user.id)
     .single()
+
+  if (profile?.is_deleted) redirect('/login?error=account_disabled')
 
   const isAdmin = profile?.role === 'admin'
 

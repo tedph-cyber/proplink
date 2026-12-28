@@ -1,14 +1,16 @@
 'use client'
 
 import { useState, useEffect, useMemo, use } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { PropertyType, PropertyFeatures, Property, PropertyMedia, HouseType, BedroomCategory, LandSizeUnit, ListingCategory } from '@/lib/types'
-import { NIGERIAN_STATES, STATE_LGA_MAPPING_SIMPLIFIED, HOUSE_TYPES, BEDROOM_CATEGORIES, LAND_SIZE_UNITS, LISTING_CATEGORIES } from '@/lib/constants'
+import { NIGERIAN_STATES, STATE_LGA_MAPPING, HOUSE_TYPES, BEDROOM_CATEGORIES, LAND_SIZE_UNITS, LISTING_CATEGORIES } from '@/lib/constants'
 import { geocodeAndUpdateProperty } from '@/lib/actions/geocode-property'
+import { softDeletePayload } from '@/lib/server/soft-delete'
 import styles from '@/styles/admin.module.css'
 
 export default function EditPropertyPage({ params }: { params: Promise<{ id: string }> }) {
@@ -45,7 +47,7 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
 
   // Get LGAs for selected state
   const availableLGAs = useMemo(() => {
-    return formData.state ? (STATE_LGA_MAPPING_SIMPLIFIED[formData.state] || []) : []
+    return formData.state ? (STATE_LGA_MAPPING[formData.state] || []) : []
   }, [formData.state])
 
   const [newMediaFiles, setNewMediaFiles] = useState<File[]>([])
@@ -72,6 +74,7 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
         `)
         .eq('id', propertyId)
         .eq('seller_id', user.id)
+        .eq('is_deleted', false)
         .single()
 
       if (fetchError || !data) {
@@ -221,6 +224,7 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
         })
         .eq('id', propertyId)
         .eq('seller_id', user.id)
+        .eq('is_deleted', false)
 
       if (updateError) throw updateError
 
@@ -229,16 +233,11 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
         for (const mediaId of mediaToDelete) {
           const media = existingMedia.find(m => m.id === mediaId)
           if (media) {
-            // Extract file path from URL
-            const urlParts = media.media_url.split('/')
-            const bucketName = media.media_type === 'image' ? 'property-images' : 'property-videos'
-            const filePath = `property-media/${propertyId}/${urlParts[urlParts.length - 1]}`
-            
-            // Delete from storage
-            await supabase.storage.from(bucketName).remove([filePath])
-            
-            // Delete record
-            await supabase.from('property_media').delete().eq('id', mediaId)
+            // Soft delete the media record; keep the stored file for recovery.
+            await supabase
+              .from('property_media')
+              .update(softDeletePayload())
+              .eq('id', mediaId)
           }
         }
       }
@@ -561,7 +560,13 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
                     className={mediaToDelete.includes(media.id) ? styles.editMediaItemDimmed : styles.editMediaItem}
                   >
                     {media.media_type === 'image' ? (
-                      <img src={media.media_url} alt="Property" className={styles.editMediaThumb} />
+                      <Image
+                        src={media.media_url}
+                        alt="Property"
+                        width={160}
+                        height={128}
+                        className={styles.editMediaThumb}
+                      />
                     ) : (
                       <video src={media.media_url} className={styles.editMediaThumb} />
                     )}

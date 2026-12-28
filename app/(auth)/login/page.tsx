@@ -13,11 +13,18 @@ function LoginPageContent() {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/dashboard";
   const confirmationFailed = searchParams.get("error") === "confirmation_failed";
+  const accountDisabled = searchParams.get("error") === "account_disabled";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(confirmationFailed ? "Email confirmation failed. Please try registering again." : "");
+  const [error, setError] = useState(
+    confirmationFailed
+      ? "Email confirmation failed. Please try registering again."
+      : accountDisabled
+        ? "This account has been disabled. Contact support if you think this is a mistake."
+        : ""
+  );
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -53,7 +60,7 @@ function LoginPageContent() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="w-full max-w-[400px] mx-auto"
+      className={styles.authCardWrap}
     >
       <div className={styles.card}>
         <div className={styles.brand}>
@@ -117,7 +124,7 @@ function LoginPageContent() {
                 className={styles.inputToggle}
                 tabIndex={-1}
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
               </button>
             </div>
           </div>
@@ -142,7 +149,7 @@ function LoginPageContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="w-full max-w-[400px] mx-auto p-8 flex justify-center text-[var(--color-text-muted)] text-sm">Loading...</div>}>
+    <Suspense fallback={<div className={styles.authFallback}>Loading...</div>}>
       <LoginPageContent />
     </Suspense>
   );

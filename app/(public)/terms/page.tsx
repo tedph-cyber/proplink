@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import styles from '@/styles/legal.module.css'
 
 export const metadata = {
   title: 'Terms of Service',
@@ -10,28 +11,29 @@ const LAST_UPDATED = 'March 2025'
 
 export default function TermsPage() {
   return (
-    <div className="container mx-auto px-4 py-12 max-w-3xl">
+    <div className={styles.page}>
+      <div className={styles.inner}>
       {/* Header */}
-      <div className="mb-10">
-        <h1 className="text-3xl md:text-4xl font-bold text-zinc-900 mb-3">Terms of Service</h1>
-        <p className="text-sm text-zinc-400">Last updated: {LAST_UPDATED}</p>
+      <div className={styles.head}>
+        <h1 className={styles.title}>Terms of Service</h1>
+        <p className={styles.updated}>Last updated: {LAST_UPDATED}</p>
       </div>
 
-      <div className="prose max-w-none">
+      <div className={styles.content}>
         <p>
-          Welcome to PropLink. By accessing or using our platform, you agree to be bound by these Terms of Service.
-          Please read them carefully before using our services. If you do not agree, do not use PropLink.
+          Welcome to StrongTower Holdings. By accessing or using our platform, you agree to be bound by these Terms of Service.
+          Please read them carefully before using our services. If you do not agree, do not use StrongTower Holdings.
         </p>
 
         <h2>1. Who We Are</h2>
         <p>
-          PropLink is an online property listing marketplace that connects property sellers with potential buyers
+          StrongTower Holdings is an online property listing marketplace that connects property sellers with potential buyers
           in Nigeria. We provide the platform; we are not a real estate agent, broker, or party to any
           transaction between buyers and sellers.
         </p>
 
         <h2>2. Eligibility</h2>
-        <p>To use PropLink, you must:</p>
+        <p>To use StrongTower Holdings, you must:</p>
         <ul>
           <li>Be at least 18 years of age</li>
           <li>Have legal capacity to enter into contracts under Nigerian law</li>
@@ -55,7 +57,7 @@ export default function TermsPage() {
         </p>
 
         <h2>4. Prohibited Listings and Conduct</h2>
-        <p>The following are strictly prohibited on PropLink:</p>
+        <p>The following are strictly prohibited on StrongTower Holdings:</p>
         <ul>
           <li>Listing properties you do not own or have no authority to advertise</li>
           <li>Publishing false, misleading, or deceptive information in any listing</li>
@@ -70,9 +72,9 @@ export default function TermsPage() {
           Violations may result in immediate account suspension and removal of all listings without notice.
         </p>
 
-        <h2>5. PropLink's Role</h2>
+        <h2>5. Our Role</h2>
         <p>
-          PropLink is a listing platform only. We do not:
+          StrongTower Holdings is a listing platform only. We do not:
         </p>
         <ul>
           <li>Verify the ownership or legal status of any listed property</li>
@@ -81,7 +83,7 @@ export default function TermsPage() {
           <li>Act as an agent or represent any buyer or seller</li>
         </ul>
         <p>
-          All transactions are made directly between buyers and sellers. PropLink bears no liability for
+          All transactions are made directly between buyers and sellers. StrongTower Holdings bears no liability for
           any loss, fraud, or dispute arising from such transactions.
         </p>
 
@@ -94,24 +96,24 @@ export default function TermsPage() {
           <li>Not transferring money to any party without proper documentation</li>
         </ul>
         <p>
-          <strong>PropLink strongly advises against making any payment before physically inspecting
+          <strong>StrongTower Holdings strongly advises against making any payment before physically inspecting
           a property and verifying the seller's identity and ownership documents.</strong>
         </p>
 
         <h2>7. Intellectual Property</h2>
         <p>
-          By uploading photos or content to PropLink, you grant us a non-exclusive, royalty-free licence to
+          By uploading photos or content to StrongTower Holdings, you grant us a non-exclusive, royalty-free licence to
           display and use that content on the platform. You retain ownership of your content and may remove
           it by deleting your listing. You must only upload content you own or have rights to use.
         </p>
         <p>
-          The PropLink name, logo, and platform design are our intellectual property and may not be copied,
+          The StrongTower Holdings name, logo, and platform design are our intellectual property and may not be copied,
           modified, or used without our written permission.
         </p>
 
         <h2>8. Limitation of Liability</h2>
         <p>
-          To the maximum extent permitted by law, PropLink and its operators shall not be liable for any
+          To the maximum extent permitted by law, StrongTower Holdings and its operators shall not be liable for any
           direct, indirect, incidental, special, or consequential damages arising from your use of the platform,
           including but not limited to:
         </p>
@@ -131,7 +133,7 @@ export default function TermsPage() {
 
         <h2>10. Changes to These Terms</h2>
         <p>
-          We may update these Terms of Service from time to time. Continued use of PropLink after any update
+          We may update these Terms of Service from time to time. Continued use of StrongTower Holdings after any update
           constitutes acceptance of the revised terms. We will notify users of material changes via the
           platform or by email.
         </p>
@@ -139,7 +141,7 @@ export default function TermsPage() {
         <h2>11. Governing Law</h2>
         <p>
           These Terms are governed by the laws of the Federal Republic of Nigeria. Any disputes arising from
-          your use of PropLink shall be subject to the jurisdiction of Nigerian courts.
+          your use of StrongTower Holdings shall be subject to the jurisdiction of Nigerian courts.
         </p>
 
         <h2>12. Contact</h2>
@@ -152,10 +154,11 @@ export default function TermsPage() {
         </ul>
       </div>
 
-      <div className="mt-10 pt-6 border-t border-zinc-200 flex flex-wrap gap-4 text-sm">
-        <Link href="/privacy" className="text-[#0568fd] hover:underline">Privacy Policy</Link>
-        <Link href="/contact" className="text-zinc-500 hover:text-zinc-800">Contact Us</Link>
-        <Link href="/" className="text-zinc-500 hover:text-zinc-800">Back to Home</Link>
+      <div className={styles.footerLinks}>
+        <Link href="/privacy">Privacy Policy</Link>
+        <Link href="/contact">Contact Us</Link>
+        <Link href="/">Back to Home</Link>
+      </div>
       </div>
     </div>
   )

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import styles from '@/styles/legal.module.css'
 
 export const metadata = {
   title: 'Privacy Policy',
@@ -10,16 +11,17 @@ const LAST_UPDATED = 'March 2025'
 
 export default function PrivacyPage() {
   return (
-    <div className="container mx-auto px-4 py-12 max-w-3xl">
+    <div className={styles.page}>
+      <div className={styles.inner}>
       {/* Header */}
-      <div className="mb-10">
-        <h1 className="text-3xl md:text-4xl font-bold text-zinc-900 mb-3">Privacy Policy</h1>
-        <p className="text-sm text-zinc-400">Last updated: {LAST_UPDATED}</p>
+      <div className={styles.head}>
+        <h1 className={styles.title}>Privacy Policy</h1>
+        <p className={styles.updated}>Last updated: {LAST_UPDATED}</p>
       </div>
 
-      <div className="prose max-w-none">
+      <div className={styles.content}>
         <p>
-          PropLink ("we", "us", or "our") is committed to protecting your privacy. This Privacy Policy explains how
+          StrongTower Holdings ("we", "us", or "our") is committed to protecting your privacy. This Privacy Policy explains how
           we collect, use, disclose, and safeguard your information when you visit our website or use our services.
           Please read this policy carefully.
         </p>
@@ -82,7 +84,7 @@ export default function PrivacyPage() {
 
         <h2>5. Cookies</h2>
         <p>
-          PropLink uses essential cookies to maintain your login session and remember your preferences.
+          StrongTower Holdings uses essential cookies to maintain your login session and remember your preferences.
           We do not use advertising or tracking cookies. You can disable cookies in your browser settings,
           but this may affect the functionality of certain features (such as staying logged in).
         </p>
@@ -109,7 +111,7 @@ export default function PrivacyPage() {
 
         <h2>8. Children's Privacy</h2>
         <p>
-          PropLink is not intended for use by persons under 18 years of age. We do not knowingly collect
+          StrongTower Holdings is not intended for use by persons under 18 years of age. We do not knowingly collect
           personal information from minors. If you believe a minor has created an account, please contact us
           and we will promptly remove their information.
         </p>
@@ -117,7 +119,7 @@ export default function PrivacyPage() {
         <h2>9. Changes to This Policy</h2>
         <p>
           We may update this Privacy Policy from time to time. We will notify you of significant changes by
-          posting the new policy on this page with a revised "Last updated" date. Continued use of PropLink
+          posting the new policy on this page with a revised "Last updated" date. Continued use of StrongTower Holdings
           after changes constitutes acceptance of the updated policy.
         </p>
 
@@ -131,10 +133,11 @@ export default function PrivacyPage() {
         </ul>
       </div>
 
-      <div className="mt-10 pt-6 border-t border-zinc-200 flex flex-wrap gap-4 text-sm">
-        <Link href="/terms" className="text-[#0568fd] hover:underline">Terms of Service</Link>
-        <Link href="/contact" className="text-zinc-500 hover:text-zinc-800">Contact Us</Link>
-        <Link href="/" className="text-zinc-500 hover:text-zinc-800">Back to Home</Link>
+      <div className={styles.footerLinks}>
+        <Link href="/terms">Terms of Service</Link>
+        <Link href="/contact">Contact Us</Link>
+        <Link href="/">Back to Home</Link>
+      </div>
       </div>
     </div>
   )

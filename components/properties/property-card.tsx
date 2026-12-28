@@ -1,11 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { MapPin, Bed, Bath, Ruler, Check, MessageCircle, Play } from 'lucide-react'
+import Image from 'next/image'
+import { MapPin, MessageCircle, Play } from 'lucide-react'
 import { Property, PropertyMedia } from '@/lib/types'
-import { formatPriceRange, formatLocation, getBedroomLabel, formatLandSize } from '@/lib/utils'
+import { formatPriceRange, formatLandSize, generateWhatsAppLink } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { generateWhatsAppLink } from '@/lib/utils'
 import styles from '@/styles/property-card.module.css'
 
 interface PropertyCardProps {
@@ -15,45 +15,59 @@ interface PropertyCardProps {
 }
 
 export function PropertyCard({ property }: PropertyCardProps) {
-  const coverMedia = property.property_media?.find(m => m.media_type === 'image') || property.property_media?.[0]
+  const activeMedia = (property.property_media ?? []).filter((m) => !m.is_deleted)
+  const coverMedia = activeMedia.find((m) => m.media_type === 'image') || activeMedia[0]
   const isVideo = coverMedia?.media_type === 'video'
   const imageUrl = coverMedia?.media_url || '/placeholder-property.svg'
-  const whatsappLink = generateWhatsAppLink(
-    property.seller?.whatsapp_number || '',
-    property.title,
-    property.id
-  )
+  const whatsappNumber = property.seller?.whatsapp_number?.replace(/\D/g, '') || ''
+  const whatsappLink = whatsappNumber
+    ? generateWhatsAppLink(whatsappNumber, property.title, property.id)
+    : null
+
+  const location = [property.city || property.lga, property.state].filter(Boolean).join(', ') || property.state
+
+  const area = property.features?.land_size
+    ? property.features.land_size_unit
+      ? formatLandSize(property.features.land_size, property.features.land_size_unit)
+      : `${property.features.land_size.toLocaleString()} sqm`
+    : ''
+
+  const specs: string[] = []
+  if (property.property_type === 'house') {
+    const bedrooms = property.features?.bedroom_category
+      ? `${property.features.bedroom_category.replace('_plus', '+')} Beds`
+      : property.features?.bedrooms
+        ? `${property.features.bedrooms} Beds`
+        : null
+    if (bedrooms) specs.push(bedrooms)
+    if (area) {
+      specs.push(area)
+    } else if (property.features?.bathrooms) {
+      specs.push(`${property.features.bathrooms} Baths`)
+    }
+  } else if (area) {
+    specs.push(area)
+  }
+  const meta = specs.join(' · ')
 
   return (
     <div className={styles.card}>
       <Link href={`/properties/${property.id}`} className={styles.imageWrap}>
         {isVideo ? (
-          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-            <video src={imageUrl} muted preload="metadata" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            <div style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'rgba(0,0,0,0.2)',
-              pointerEvents: 'none',
-            }}>
-              <div style={{
-                width: 40,
-                height: 40,
-                borderRadius: '50%',
-                background: 'rgba(255,255,255,0.9)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-                <Play size={18} fill="var(--color-text)" color="var(--color-text)" style={{ marginLeft: 2 }} />
-              </div>
+          <div className={styles.videoWrap}>
+            <video src={imageUrl} muted preload="metadata" className={styles.video} />
+            <div className={styles.playBadge}>
+              <Play size={18} fill="currentColor" />
             </div>
           </div>
         ) : (
-          <img src={imageUrl} alt={property.title} />
+          <Image
+            src={imageUrl}
+            alt={property.title}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className={styles.image}
+          />
         )}
         <div className={styles.badgeWrap}>
           <Badge variant={property.property_type === 'house' ? 'typeHouse' : 'typeLand'}>
@@ -63,69 +77,35 @@ export function PropertyCard({ property }: PropertyCardProps) {
       </Link>
 
       <div className={styles.content}>
-        <Link href={`/properties/${property.id}`}>
+        <Link href={`/properties/${property.id}`} className={styles.titleLink}>
           <h3 className={styles.title}>{property.title}</h3>
         </Link>
         <p className={styles.location}>
-          {property.status === 'active' && (
-            <span className={styles.verified}><Check size={13} /> Verified</span>
-          )}
-          <span>
-            <MapPin size={13} />
-            {formatLocation(property.city || '', property.state)}
-          </span>
+          <MapPin size={14} aria-hidden="true" />
+          {location}
         </p>
 
-        {property.property_type === 'house' && property.features && (
-          <div className={styles.specs}>
-            {(property.features.bedroom_category || property.features.bedrooms) && (
-              <span>
-                <Bed size={15} />
-                {property.features.bedroom_category
-                  ? getBedroomLabel(property.features.bedroom_category)
-                  : `${property.features.bedrooms} beds`}
-              </span>
-            )}
-            {property.features.bathrooms && (
-              <span>
-                <Bath size={15} />
-                {property.features.bathrooms} baths
-              </span>
-            )}
-            {property.features.land_size && (
-              <span>
-                <Ruler size={15} />
-                {property.features.land_size_unit
-                  ? formatLandSize(property.features.land_size, property.features.land_size_unit)
-                  : `${property.features.land_size} sqm`}
-              </span>
-            )}
-          </div>
+        <div className={styles.priceRow}>
+          <span className={styles.price}>{formatPriceRange(property.price_min, property.price_max)}</span>
+          {meta && <span className={styles.meta}>{meta}</span>}
+        </div>
+
+        {whatsappLink ? (
+          <a
+            href={whatsappLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.whatsappBtn}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <MessageCircle size={17} aria-hidden="true" />
+            Contact Seller
+          </a>
+        ) : (
+          <Link href={`/properties/${property.id}`} className={styles.whatsappBtn}>
+            View details
+          </Link>
         )}
-
-        {property.property_type === 'land' && property.features?.land_size && (
-          <div className={styles.specs}>
-            <span>
-              <Ruler size={15} />
-              {property.features.land_size_unit
-                ? formatLandSize(property.features.land_size, property.features.land_size_unit)
-                : `${property.features.land_size} sqm`}
-            </span>
-          </div>
-        )}
-
-        <p className={styles.price}>{formatPriceRange(property.price_min, property.price_max)}</p>
-
-        <a
-          href={whatsappLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.whatsappBtn}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <MessageCircle size={17} />
-          Contact Seller
-        </a>
       </div>
     </div>
   )

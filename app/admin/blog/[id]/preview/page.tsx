@@ -40,6 +40,7 @@ export default async function PreviewBlogPostPage({ params }: { params: Promise<
     .from('blog_posts')
     .select('*, author:profiles(id, company_name)')
     .eq('id', id)
+    .eq('is_deleted', false)
     .single()
 
   if (!post) notFound()
@@ -101,7 +102,7 @@ export default async function PreviewBlogPostPage({ params }: { params: Promise<
               src={typedPost.cover_image_url}
               alt={typedPost.title}
               className="w-full h-full object-cover"
-            />
+             loading="lazy" decoding="async" />
           </div>
         )}
 

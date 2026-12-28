@@ -4,6 +4,7 @@
 
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import { STATE_LGA_MAPPING } from './nigeria-lgas'
 
 /**
  * Merge Tailwind CSS classes with proper precedence
@@ -96,8 +97,7 @@ export function isSeller(role?: string): boolean {
  * Get LGAs for a given state from mapping
  */
 export function getLGAsByState(state: string): string[] {
-  const { STATE_LGA_MAPPING_SIMPLIFIED } = require('./constants')
-  return STATE_LGA_MAPPING_SIMPLIFIED[state] || []
+  return STATE_LGA_MAPPING[state] || []
 }
 
 /**

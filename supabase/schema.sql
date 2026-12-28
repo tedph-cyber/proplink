@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS profiles (
   seller_type TEXT CHECK (seller_type IN ('individual', 'agent', 'developer')),
   company_name TEXT,
   whatsapp_number TEXT DEFAULT '',
+  is_deleted BOOLEAN NOT NULL DEFAULT false,
+  deleted_at TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
@@ -36,6 +38,8 @@ CREATE TABLE IF NOT EXISTS properties (
   bathrooms INTEGER,
   land_size_sqm NUMERIC,
   features JSONB DEFAULT '{}'::jsonb,
+  is_deleted BOOLEAN NOT NULL DEFAULT false,
+  deleted_at TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -49,6 +53,8 @@ CREATE TABLE IF NOT EXISTS property_media (
   media_type TEXT NOT NULL CHECK (media_type IN ('image', 'video')),
   media_url TEXT NOT NULL,
   display_order INTEGER DEFAULT 0,
+  is_deleted BOOLEAN NOT NULL DEFAULT false,
+  deleted_at TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
@@ -88,7 +94,7 @@ BEGIN
   INSERT INTO public.profiles (id, role, whatsapp_number, seller_type, company_name)
   VALUES (
     NEW.id,
-    COALESCE(NEW.raw_user_meta_data->>'role', 'seller'),
+    'seller',
     COALESCE(NEW.raw_user_meta_data->>'whatsapp_number', ''),
     COALESCE(NEW.raw_user_meta_data->>'seller_type', 'individual'),
     NEW.raw_user_meta_data->>'company_name'
@@ -122,7 +128,7 @@ ALTER TABLE property_media ENABLE ROW LEVEL SECURITY;
 -- Profiles Policies
 CREATE POLICY "Public profiles are viewable by everyone"
   ON profiles FOR SELECT
-  USING (true);
+  USING (is_deleted = false OR auth.uid() = id);
 
 CREATE POLICY "Users can insert their own profile"
   ON profiles FOR INSERT
@@ -135,7 +141,7 @@ CREATE POLICY "Users can update their own profile"
 -- Properties Policies
 CREATE POLICY "Properties are viewable by everyone"
   ON properties FOR SELECT
-  USING (true);
+  USING (is_deleted = false);
 
 CREATE POLICY "Sellers can insert their own properties"
   ON properties FOR INSERT
@@ -143,10 +149,6 @@ CREATE POLICY "Sellers can insert their own properties"
 
 CREATE POLICY "Sellers can update their own properties"
   ON properties FOR UPDATE
-  USING (auth.uid() = seller_id);
-
-CREATE POLICY "Sellers can delete their own properties"
-  ON properties FOR DELETE
   USING (auth.uid() = seller_id);
 
 CREATE POLICY "Admins can do everything with properties"
@@ -162,7 +164,7 @@ CREATE POLICY "Admins can do everything with properties"
 -- Property Media Policies
 CREATE POLICY "Property media is viewable by everyone"
   ON property_media FOR SELECT
-  USING (true);
+  USING (is_deleted = false);
 
 CREATE POLICY "Property owners can insert media"
   ON property_media FOR INSERT
@@ -174,9 +176,16 @@ CREATE POLICY "Property owners can insert media"
     )
   );
 
-CREATE POLICY "Property owners can delete media"
-  ON property_media FOR DELETE
+CREATE POLICY "Property owners can update media"
+  ON property_media FOR UPDATE
   USING (
+    EXISTS (
+      SELECT 1 FROM properties
+      WHERE properties.id = property_media.property_id
+      AND properties.seller_id = auth.uid()
+    )
+  )
+  WITH CHECK (
     EXISTS (
       SELECT 1 FROM properties
       WHERE properties.id = property_media.property_id
@@ -193,6 +202,12 @@ CREATE POLICY "Admins can do everything with media"
       AND profiles.role = 'admin'
     )
   );
+
+-- App clients never hard delete: rows are flagged is_deleted instead.
+REVOKE DELETE ON TABLE profiles FROM anon, authenticated;
+REVOKE DELETE ON TABLE properties FROM anon, authenticated;
+REVOKE DELETE ON TABLE property_media FROM anon, authenticated;
+REVOKE DELETE ON TABLE blog_posts FROM anon, authenticated;
 
 -- =====================================================
 -- SAMPLE DATA FOR TESTING (Optional - Comment out for production)

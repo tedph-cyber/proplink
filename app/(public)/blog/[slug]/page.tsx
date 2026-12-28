@@ -40,6 +40,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     .select('title, excerpt, slug, featured_image, category')
     .eq('slug', slug)
     .eq('status', 'published')
+    .eq('is_deleted', false)
     .single()
 
   if (!post) return { title: 'Post Not Found' }
@@ -71,6 +72,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
     .select('*, author:profiles(id, company_name)')
     .eq('slug', slug)
     .eq('status', 'published')
+    .eq('is_deleted', false)
     .single()
 
   if (!post) notFound()
@@ -81,6 +83,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
     .from('blog_posts')
     .select('*')
     .eq('status', 'published')
+    .eq('is_deleted', false)
     .eq('category', typedPost.category)
     .neq('id', typedPost.id)
     .order('published_at', { ascending: false })
@@ -124,7 +127,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
 
         {typedPost.cover_image_url && (
           <div className={styles.coverWrap}>
-            <img src={typedPost.cover_image_url} alt={typedPost.title} />
+            <img src={typedPost.cover_image_url} alt={typedPost.title}  loading="lazy" decoding="async" />
           </div>
         )}
 
