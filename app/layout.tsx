@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk, Bricolage_Grotesque } from "next/font/google";
+import { MotionProvider } from "@/components/ui/motion-provider";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -64,7 +65,9 @@ export default function RootLayout({
           `,
         }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <MotionProvider>{children}</MotionProvider>
+      </body>
     </html>
   );
 }

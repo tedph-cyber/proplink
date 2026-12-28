@@ -544,9 +544,31 @@
   background: var(--color-surface);
 }
 
-.themeToggleIcon {
+.themeIconStack {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
   width: 18px;
   height: 18px;
+  flex-shrink: 0;
+}
+
+.themeIconLayer {
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  transition: transform 0.4s var(--ease-base), opacity 0.25s ease;
+  will-change: transform, opacity;
+}
+
+.themeIconVisible {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.themeIconHidden {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
 }
 
 .mobileThemeToggle {
@@ -569,7 +591,8 @@
   color: var(--color-text);
 }
 
-.mobileThemeToggle .themeToggleIcon {
+.mobileThemeToggle .themeIconStack,
+.mobileThemeToggle .themeIconLayer {
   width: 16px;
   height: 16px;
 }

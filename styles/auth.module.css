@@ -310,6 +310,15 @@
   background: var(--color-destructive-muted);
   border: 1px solid var(--color-destructive);
   color: var(--color-destructive);
+  animation: errorShake 0.4s var(--ease-out);
+}
+
+@keyframes errorShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
 }
 
 .bannerIcon {
